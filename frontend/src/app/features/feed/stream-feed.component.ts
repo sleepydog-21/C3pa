@@ -5,13 +5,14 @@ import { FeedService, SpaceItem, PostItem } from '../../core/services/feed.servi
 import { ChatDockService } from '../../core/services/chat-dock.service';
 import { AuthService } from '../../core/services/auth.service';
 import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.component';
+import { MentionFieldComponent } from '../../shared/components/mention-field.component';
 
 export type DiscussionFilter = 'ALL' | 'ADVANCE' | 'QUESTION' | 'ANNOUNCEMENT';
 
 @Component({
   selector: 'app-stream-feed',
   standalone: true,
-  imports: [CommonModule, FormsModule, VoiceInputBtnComponent],
+  imports: [CommonModule, FormsModule, VoiceInputBtnComponent, MentionFieldComponent],
   template: `
     <div class="discussions-container">
       <!-- 1. VISTA DE LISTA DE DISCUSIONES (Estilo GitHub Discussions / Foro Académico) -->
@@ -19,19 +20,63 @@ export type DiscussionFilter = 'ALL' | 'ADVANCE' | 'QUESTION' | 'ANNOUNCEMENT';
         <!-- Cabecera del Foro -->
         <header class="forum-header">
           <div class="header-titles">
-            <h2>📋 Foro de Discusión y Avances Científicos</h2>
-            <p>Hilos técnicos estructurados por línea de investigación, consultas metodológicas y acuerdos asíncronos del consorcio.</p>
+            <h2>Foro y Líneas de Trabajo</h2>
+            <p>Discusiones por eje temático de Salud Metabólica, consultas metodológicas y avances del consorcio.</p>
           </div>
-          <button class="btn-new-thread" (click)="isNewThreadOpen.set(!isNewThreadOpen())">
-            {{ isNewThreadOpen() ? '✕ Cancelar' : '+ Nueva Discusión Técnica' }}
-          </button>
+          <div class="forum-header-actions">
+            <button type="button" class="btn-new-line" (click)="isNewSpaceOpen.set(!isNewSpaceOpen())">
+              {{ isNewSpaceOpen() ? '✕ Cerrar' : '+ Nueva línea de trabajo' }}
+            </button>
+            <button type="button" class="btn-new-thread" (click)="isNewThreadOpen.set(!isNewThreadOpen())">
+              {{ isNewThreadOpen() ? '✕ Cancelar' : '+ Nueva discusión' }}
+            </button>
+          </div>
         </header>
+
+        <!-- Formulario Desplegable para Nueva Línea de Trabajo -->
+        @if (isNewSpaceOpen()) {
+          <div class="new-thread-panel">
+            <div class="panel-header">
+              <h4>Agregar nueva línea de trabajo</h4>
+              <p>Crea un nuevo eje temático en el foro para organizar discusiones y acuerdos del megaproyecto.</p>
+            </div>
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Nombre de la línea de trabajo:</label>
+                <input
+                  type="text"
+                  [(ngModel)]="newSpaceName"
+                  placeholder="Ej.: Entorno alimentario y política pública"
+                />
+              </div>
+              <div class="form-group">
+                <label>Descripción breve:</label>
+                <input
+                  type="text"
+                  [(ngModel)]="newSpaceDescription"
+                  placeholder="¿Qué factores, datos o preguntas se discuten en esta línea?"
+                />
+              </div>
+              <div class="form-actions-row">
+                <button type="button" class="btn-secondary" (click)="isNewSpaceOpen.set(false)">Cancelar</button>
+                <button
+                  type="button"
+                  class="btn-primary"
+                  (click)="createNewSpace()"
+                  [disabled]="isCreatingSpace() || !newSpaceName.trim()"
+                >
+                  {{ isCreatingSpace() ? 'Guardando...' : 'Crear línea de trabajo' }}
+                </button>
+              </div>
+            </div>
+          </div>
+        }
 
         <!-- Formulario Desplegable para Nueva Discusión Técnica -->
         @if (isNewThreadOpen()) {
           <div class="new-thread-panel">
             <div class="panel-header">
-              <h4>📝 Iniciar Nuevo Hilo de Discusión Técnica</h4>
+              <h4>Iniciar Nuevo Hilo de Discusión Técnica</h4>
               <p>Plantea un avance experimental, una duda metodológica o un reporte para revisión del consorcio.</p>
             </div>
 
@@ -54,21 +99,20 @@ export type DiscussionFilter = 'ALL' | 'ADVANCE' | 'QUESTION' | 'ANNOUNCEMENT';
 
               <div class="form-row-selectors">
                 <div class="form-group flex-1">
-                  <label>Línea de Investigación:</label>
+                  <label>Línea de trabajo:</label>
                   <select [(ngModel)]="targetSpaceId">
-                    <option value="space-general">🌐 Consorcio General</option>
-                    <option value="space-nanocelulosa">🧪 Línea 1: Nanocelulosa y Polímeros</option>
-                    <option value="space-biomateriales">🔬 Línea 2: Biomateriales y Cultivos</option>
-                    <option value="space-farmacologia">💊 Línea 3: Farmacología y Formulaciones</option>
+                    @for (space of spaces(); track space.id) {
+                      <option [value]="space.id">{{ space.name }}</option>
+                    }
                   </select>
                 </div>
 
                 <div class="form-group flex-1">
                   <label>Categoría del Hilo:</label>
                   <select [(ngModel)]="selectedPostType">
-                    <option value="ADVANCE">📌 Avance Experimental / Resultados</option>
-                    <option value="QUESTION">❓ Consulta Metodológica / Técnica</option>
-                    <option value="ANNOUNCEMENT">📢 Convocatoria / Anuncio</option>
+                    <option value="ADVANCE">Avance Experimental / Resultados</option>
+                    <option value="QUESTION">Consulta Metodológica / Técnica</option>
+                    <option value="ANNOUNCEMENT">Convocatoria / Anuncio</option>
                   </select>
                 </div>
               </div>
@@ -81,11 +125,13 @@ export type DiscussionFilter = 'ALL' | 'ADVANCE' | 'QUESTION' | 'ANNOUNCEMENT';
                     (textTranscribed)="onVoiceNewPostContent($event)"
                   />
                 </div>
-                <textarea
-                  [(ngModel)]="newPostContent"
-                  rows="5"
-                  placeholder="Describe detalladamente los resultados, parámetros experimentales, equipos utilizados o la duda a resolver con el equipo..."
-                ></textarea>
+                <app-mention-field
+                  [multiline]="true"
+                  [rows]="5"
+                  [value]="newPostContent"
+                  (valueChange)="newPostContent = $event"
+                  placeholder="Describe resultados, dudas o acuerdos... Usa &#64; para etiquetar personas o grupos de LNCC"
+                />
               </div>
 
               <div class="form-actions-row">
@@ -106,7 +152,7 @@ export type DiscussionFilter = 'ALL' | 'ADVANCE' | 'QUESTION' | 'ANNOUNCEMENT';
         <div class="forum-toolbar">
           <!-- Búsqueda -->
           <div class="search-field">
-            <span class="search-icon">🔍</span>
+            <span class="search-icon"></span>
             <input
               type="text"
               [(ngModel)]="searchKeyword"
@@ -123,7 +169,7 @@ export type DiscussionFilter = 'ALL' | 'ADVANCE' | 'QUESTION' | 'ANNOUNCEMENT';
           <div class="toolbar-control">
             <label>Línea:</label>
             <select [ngModel]="selectedSpaceId()" (ngModelChange)="changeSpace($event)">
-              <option value="all">🌐 Todas las Líneas</option>
+              <option value="all">Todas las Líneas</option>
               @for (space of spaces(); track space.id) {
                 <option [value]="space.id">{{ space.name }}</option>
               }
@@ -144,21 +190,21 @@ export type DiscussionFilter = 'ALL' | 'ADVANCE' | 'QUESTION' | 'ANNOUNCEMENT';
               [class.active]="selectedCategoryFilter === 'ADVANCE'"
               (click)="selectedCategoryFilter = 'ADVANCE'"
             >
-              📌 Avances
+              Avances
             </button>
             <button
               class="toolbar-tab"
               [class.active]="selectedCategoryFilter === 'QUESTION'"
               (click)="selectedCategoryFilter = 'QUESTION'"
             >
-              ❓ Consultas
+              Consultas
             </button>
             <button
               class="toolbar-tab"
               [class.active]="selectedCategoryFilter === 'ANNOUNCEMENT'"
               (click)="selectedCategoryFilter = 'ANNOUNCEMENT'"
             >
-              📢 Anuncios
+              Anuncios
             </button>
           </div>
         </div>
@@ -199,7 +245,7 @@ export type DiscussionFilter = 'ALL' | 'ADVANCE' | 'QUESTION' | 'ANNOUNCEMENT';
 
                 <div class="col-replies">
                   <span class="replies-counter" [class.has-replies]="thread.comments_count > 0">
-                    💬 {{ thread.comments_count }}
+                    {{ thread.comments_count }}
                   </span>
                 </div>
 
@@ -210,7 +256,7 @@ export type DiscussionFilter = 'ALL' | 'ADVANCE' | 'QUESTION' | 'ANNOUNCEMENT';
               </div>
             } @empty {
               <div class="empty-threads-state">
-                <span class="empty-icon">📁</span>
+                <span class="empty-icon"></span>
                 <h4>No se encontraron discusiones con este criterio</h4>
                 <p>Inicia un nuevo hilo técnico o selecciona otra línea temática arriba.</p>
               </div>
@@ -248,7 +294,7 @@ export type DiscussionFilter = 'ALL' | 'ADVANCE' | 'QUESTION' | 'ANNOUNCEMENT';
                   (click)="startDirectChatWithAuthor(selectedThread()!.author)"
                   title="Abrir chat directo con el autor"
                 >
-                  💬 Contactar al autor
+                  Contactar al autor
                 </button>
               </div>
             </div>
@@ -263,13 +309,13 @@ export type DiscussionFilter = 'ALL' | 'ADVANCE' | 'QUESTION' | 'ANNOUNCEMENT';
               <span class="validation-title">Aportes del Consorcio:</span>
               <div class="endorsements-pills">
                 <span class="endorsement-chip">
-                  🔬 Validado experimentalmente ({{ selectedThread()!.reactions['validated'] || 0 }})
+                  Validado experimentalmente ({{ selectedThread()!.reactions['validated'] || 0 }})
                 </span>
                 <span class="endorsement-chip">
-                  💡 Aporte clave ({{ selectedThread()!.reactions['key_idea'] || 0 }})
+                  Aporte clave ({{ selectedThread()!.reactions['key_idea'] || 0 }})
                 </span>
                 <span class="endorsement-chip">
-                  👍 Respaldado por el grupo ({{ selectedThread()!.reactions['interesting'] || 0 }})
+                  Respaldado por el grupo ({{ selectedThread()!.reactions['interesting'] || 0 }})
                 </span>
               </div>
             </div>
@@ -312,11 +358,13 @@ export type DiscussionFilter = 'ALL' | 'ADVANCE' | 'QUESTION' | 'ANNOUNCEMENT';
                   (textTranscribed)="onVoiceReply($event)"
                 />
               </div>
-              <textarea
-                [(ngModel)]="newReplyContent"
-                rows="4"
-                placeholder="Escribe o dicta tus observaciones técnicas, resultados complementarios o acuerdos metodológicos..."
-              ></textarea>
+              <app-mention-field
+                [multiline]="true"
+                [rows]="4"
+                [value]="newReplyContent"
+                (valueChange)="newReplyContent = $event"
+                placeholder="Escribe o dicta tus observaciones... Usa &#64; para etiquetar personas o grupos de LNCC"
+              />
               <div class="reply-actions">
                 <button
                   class="btn-submit-reply"
@@ -337,7 +385,7 @@ export type DiscussionFilter = 'ALL' | 'ADVANCE' | 'QUESTION' | 'ANNOUNCEMENT';
       max-width: 1200px;
       margin: 0 auto;
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      color: #0f172a;
+      color: #17262E;
     }
 
     /* 1. Cabecera del Foro */
@@ -357,17 +405,17 @@ export type DiscussionFilter = 'ALL' | 'ADVANCE' | 'QUESTION' | 'ANNOUNCEMENT';
       margin: 0;
       font-size: 1.35rem;
       font-weight: 700;
-      color: #0f172a;
+      color: #17262E;
     }
 
     .header-titles p {
       margin: 4px 0 0;
       font-size: 0.88rem;
-      color: #64748b;
+      color: #55666D;
     }
 
     .btn-new-thread {
-      background: #1e3a8a;
+      background: #0A4756;
       color: #ffffff;
       border: none;
       padding: 10px 18px;
@@ -379,13 +427,13 @@ export type DiscussionFilter = 'ALL' | 'ADVANCE' | 'QUESTION' | 'ANNOUNCEMENT';
     }
 
     .btn-new-thread:hover {
-      background: #1d4ed8;
+      background: #0E5A6B;
     }
 
     /* Formulario Desplegable para Nueva Discusión */
     .new-thread-panel {
       background: #ffffff;
-      border: 1px solid #bfdbfe;
+      border: 1px solid #BCD6DB;
       border-radius: 10px;
       padding: 22px;
       margin-bottom: 20px;
@@ -395,14 +443,14 @@ export type DiscussionFilter = 'ALL' | 'ADVANCE' | 'QUESTION' | 'ANNOUNCEMENT';
     .panel-header h4 {
       margin: 0;
       font-size: 1.1rem;
-      color: #1e3a8a;
+      color: #0A4756;
       font-weight: 700;
     }
 
     .panel-header p {
       margin: 4px 0 16px;
       font-size: 0.85rem;
-      color: #64748b;
+      color: #55666D;
     }
 
     .form-grid {
@@ -421,18 +469,18 @@ export type DiscussionFilter = 'ALL' | 'ADVANCE' | 'QUESTION' | 'ANNOUNCEMENT';
 
     .form-group input, .form-group select, .form-group textarea {
       width: 100%;
-      background: #f8fafc;
+      background: #F3F6F5;
       border: 1px solid #cbd5e1;
       border-radius: 6px;
       padding: 10px 14px;
       font-size: 0.88rem;
-      color: #0f172a;
+      color: #17262E;
       box-sizing: border-box;
       outline: none;
     }
 
     .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
-      border-color: #1e3a8a;
+      border-color: #0A4756;
       background: #ffffff;
     }
 
@@ -452,6 +500,28 @@ export type DiscussionFilter = 'ALL' | 'ADVANCE' | 'QUESTION' | 'ANNOUNCEMENT';
       margin-top: 6px;
     }
 
+    .forum-header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn-new-line {
+      background: #ffffff;
+      border: 1px solid var(--sm-teal, #0E5A6B);
+      color: var(--sm-teal, #0E5A6B);
+      padding: 9px 14px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-new-line:hover {
+      background: var(--sm-teal-soft, #DCEAEC);
+    }
+
     .btn-secondary {
       background: #f1f5f9;
       border: 1px solid #cbd5e1;
@@ -463,7 +533,7 @@ export type DiscussionFilter = 'ALL' | 'ADVANCE' | 'QUESTION' | 'ANNOUNCEMENT';
     }
 
     .btn-primary {
-      background: #1e3a8a;
+      background: #0A4756;
       color: #ffffff;
       border: none;
       padding: 8px 18px;
@@ -474,7 +544,7 @@ export type DiscussionFilter = 'ALL' | 'ADVANCE' | 'QUESTION' | 'ANNOUNCEMENT';
     }
 
     .btn-primary:hover:not(:disabled) {
-      background: #1d4ed8;
+      background: #0E5A6B;
     }
 
     .btn-primary:disabled {
@@ -499,7 +569,7 @@ export type DiscussionFilter = 'ALL' | 'ADVANCE' | 'QUESTION' | 'ANNOUNCEMENT';
       display: flex;
       align-items: center;
       gap: 8px;
-      background: #f8fafc;
+      background: #F3F6F5;
       border: 1px solid #cbd5e1;
       border-radius: 6px;
       padding: 6px 12px;
@@ -511,7 +581,7 @@ export type DiscussionFilter = 'ALL' | 'ADVANCE' | 'QUESTION' | 'ANNOUNCEMENT';
       border: none;
       background: transparent;
       font-size: 0.85rem;
-      color: #0f172a;
+      color: #17262E;
       outline: none;
       width: 100%;
     }
@@ -525,12 +595,12 @@ export type DiscussionFilter = 'ALL' | 'ADVANCE' | 'QUESTION' | 'ANNOUNCEMENT';
     }
 
     .toolbar-control select {
-      background: #f8fafc;
+      background: #F3F6F5;
       border: 1px solid #cbd5e1;
       border-radius: 6px;
       padding: 6px 10px;
       font-size: 0.82rem;
-      color: #0f172a;
+      color: #17262E;
     }
 
     .toolbar-tabs {
@@ -547,7 +617,7 @@ export type DiscussionFilter = 'ALL' | 'ADVANCE' | 'QUESTION' | 'ANNOUNCEMENT';
       padding: 5px 12px;
       border-radius: 4px;
       font-size: 0.8rem;
-      color: #64748b;
+      color: #55666D;
       cursor: pointer;
       font-weight: 500;
       transition: all 0.15s;
@@ -555,7 +625,7 @@ export type DiscussionFilter = 'ALL' | 'ADVANCE' | 'QUESTION' | 'ANNOUNCEMENT';
 
     .toolbar-tab.active {
       background: #ffffff;
-      color: #0f172a;
+      color: #17262E;
       font-weight: 600;
       box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
     }
@@ -574,11 +644,11 @@ export type DiscussionFilter = 'ALL' | 'ADVANCE' | 'QUESTION' | 'ANNOUNCEMENT';
       grid-template-columns: 1fr 220px 80px 130px;
       gap: 16px;
       padding: 10px 18px;
-      background: #f8fafc;
+      background: #F3F6F5;
       border-bottom: 1px solid #e2e8f0;
       font-size: 0.78rem;
       font-weight: 600;
-      color: #64748b;
+      color: #55666D;
       text-transform: uppercase;
       letter-spacing: 0.04em;
     }
@@ -604,7 +674,7 @@ export type DiscussionFilter = 'ALL' | 'ADVANCE' | 'QUESTION' | 'ANNOUNCEMENT';
     }
 
     .thread-row:hover {
-      background: #f8fafc;
+      background: #F3F6F5;
     }
 
     .thread-title-line {
@@ -624,12 +694,12 @@ export type DiscussionFilter = 'ALL' | 'ADVANCE' | 'QUESTION' | 'ANNOUNCEMENT';
     }
 
     .category-tag.advance {
-      background: #dbeafe;
-      color: #1e40af;
+      background: #DCEAEC;
+      color: #0E5A6B;
     }
 
     .category-tag.question {
-      background: #fef3c7;
+      background: #F7EBC8;
       color: #92400e;
     }
 
@@ -642,12 +712,12 @@ export type DiscussionFilter = 'ALL' | 'ADVANCE' | 'QUESTION' | 'ANNOUNCEMENT';
       margin: 0;
       font-size: 0.95rem;
       font-weight: 600;
-      color: #0f172a;
+      color: #17262E;
       line-height: 1.35;
     }
 
     .thread-row:hover .thread-title {
-      color: #1e3a8a;
+      color: #0A4756;
       text-decoration: underline;
     }
 
@@ -667,7 +737,7 @@ export type DiscussionFilter = 'ALL' | 'ADVANCE' | 'QUESTION' | 'ANNOUNCEMENT';
       align-items: center;
       gap: 6px;
       font-size: 0.76rem;
-      color: #64748b;
+      color: #55666D;
     }
 
     .meta-author strong {
@@ -675,7 +745,7 @@ export type DiscussionFilter = 'ALL' | 'ADVANCE' | 'QUESTION' | 'ANNOUNCEMENT';
     }
 
     .meta-inst {
-      color: #64748b;
+      color: #55666D;
       margin-left: 3px;
     }
 
@@ -700,11 +770,11 @@ export type DiscussionFilter = 'ALL' | 'ADVANCE' | 'QUESTION' | 'ANNOUNCEMENT';
     .replies-counter {
       font-size: 0.8rem;
       font-weight: 600;
-      color: #64748b;
+      color: #55666D;
     }
 
     .replies-counter.has-replies {
-      color: #1e3a8a;
+      color: #0A4756;
     }
 
     .col-date {
@@ -722,7 +792,7 @@ export type DiscussionFilter = 'ALL' | 'ADVANCE' | 'QUESTION' | 'ANNOUNCEMENT';
     .empty-threads-state {
       padding: 50px 20px;
       text-align: center;
-      color: #64748b;
+      color: #55666D;
     }
 
     .empty-icon {
@@ -747,7 +817,7 @@ export type DiscussionFilter = 'ALL' | 'ADVANCE' | 'QUESTION' | 'ANNOUNCEMENT';
     .btn-back {
       background: #ffffff;
       border: 1px solid #cbd5e1;
-      color: #1e3a8a;
+      color: #0A4756;
       padding: 8px 14px;
       border-radius: 6px;
       font-size: 0.85rem;
@@ -757,15 +827,15 @@ export type DiscussionFilter = 'ALL' | 'ADVANCE' | 'QUESTION' | 'ANNOUNCEMENT';
     }
 
     .btn-back:hover {
-      background: #eff6ff;
+      background: #EBF3F4;
       border-color: #93c5fd;
     }
 
     .detail-space-badge {
       font-size: 0.8rem;
-      background: #eff6ff;
-      color: #1e3a8a;
-      border: 1px solid #bfdbfe;
+      background: #EBF3F4;
+      color: #0A4756;
+      border: 1px solid #BCD6DB;
       padding: 4px 10px;
       border-radius: 4px;
       font-weight: 600;
@@ -794,14 +864,14 @@ export type DiscussionFilter = 'ALL' | 'ADVANCE' | 'QUESTION' | 'ANNOUNCEMENT';
 
     .doc-date {
       font-size: 0.78rem;
-      color: #64748b;
+      color: #55666D;
     }
 
     .doc-title {
       margin: 6px 0 16px;
       font-size: 1.45rem;
       font-weight: 700;
-      color: #0f172a;
+      color: #17262E;
       line-height: 1.3;
     }
 
@@ -809,7 +879,7 @@ export type DiscussionFilter = 'ALL' | 'ADVANCE' | 'QUESTION' | 'ANNOUNCEMENT';
       display: flex;
       justify-content: space-between;
       align-items: center;
-      background: #f8fafc;
+      background: #F3F6F5;
       border: 1px solid #e2e8f0;
       border-radius: 8px;
       padding: 10px 16px;
@@ -818,18 +888,18 @@ export type DiscussionFilter = 'ALL' | 'ADVANCE' | 'QUESTION' | 'ANNOUNCEMENT';
     .author-details-box strong {
       display: block;
       font-size: 0.9rem;
-      color: #0f172a;
+      color: #17262E;
     }
 
     .author-academic {
       font-size: 0.76rem;
-      color: #64748b;
+      color: #55666D;
     }
 
     .btn-direct-chat {
       background: #ffffff;
       border: 1px solid #cbd5e1;
-      color: #1e3a8a;
+      color: #0A4756;
       padding: 6px 12px;
       border-radius: 6px;
       font-size: 0.8rem;
@@ -838,7 +908,7 @@ export type DiscussionFilter = 'ALL' | 'ADVANCE' | 'QUESTION' | 'ANNOUNCEMENT';
     }
 
     .btn-direct-chat:hover {
-      background: #eff6ff;
+      background: #EBF3F4;
       border-color: #93c5fd;
     }
 
@@ -855,7 +925,7 @@ export type DiscussionFilter = 'ALL' | 'ADVANCE' | 'QUESTION' | 'ANNOUNCEMENT';
     }
 
     .scientific-validation-bar {
-      background: #f8fafc;
+      background: #F3F6F5;
       border-top: 1px solid #e2e8f0;
       padding-top: 14px;
       display: flex;
@@ -897,13 +967,13 @@ export type DiscussionFilter = 'ALL' | 'ADVANCE' | 'QUESTION' | 'ANNOUNCEMENT';
     .replies-header h3 {
       margin: 0;
       font-size: 1.1rem;
-      color: #0f172a;
+      color: #17262E;
     }
 
     .replies-header p {
       margin: 4px 0 16px;
       font-size: 0.82rem;
-      color: #64748b;
+      color: #55666D;
     }
 
     .replies-list {
@@ -914,7 +984,7 @@ export type DiscussionFilter = 'ALL' | 'ADVANCE' | 'QUESTION' | 'ANNOUNCEMENT';
     }
 
     .reply-card {
-      background: #f8fafc;
+      background: #F3F6F5;
       border: 1px solid #e2e8f0;
       border-radius: 8px;
       padding: 14px 18px;
@@ -928,12 +998,12 @@ export type DiscussionFilter = 'ALL' | 'ADVANCE' | 'QUESTION' | 'ANNOUNCEMENT';
 
     .reply-author-info strong {
       font-size: 0.85rem;
-      color: #0f172a;
+      color: #17262E;
     }
 
     .reply-inst {
       font-size: 0.78rem;
-      color: #64748b;
+      color: #55666D;
       margin-left: 4px;
     }
 
@@ -950,12 +1020,12 @@ export type DiscussionFilter = 'ALL' | 'ADVANCE' | 'QUESTION' | 'ANNOUNCEMENT';
     }
 
     .no-replies-notice {
-      background: #f8fafc;
+      background: #F3F6F5;
       border: 1px dashed #cbd5e1;
       border-radius: 6px;
       padding: 18px;
       text-align: center;
-      color: #64748b;
+      color: #55666D;
       font-size: 0.85rem;
     }
 
@@ -967,23 +1037,23 @@ export type DiscussionFilter = 'ALL' | 'ADVANCE' | 'QUESTION' | 'ANNOUNCEMENT';
     .new-reply-form h4 {
       margin: 0 0 10px;
       font-size: 0.95rem;
-      color: #0f172a;
+      color: #17262E;
     }
 
     .new-reply-form textarea {
       width: 100%;
-      background: #f8fafc;
+      background: #F3F6F5;
       border: 1px solid #cbd5e1;
       border-radius: 6px;
       padding: 10px 14px;
       font-size: 0.88rem;
-      color: #0f172a;
+      color: #17262E;
       box-sizing: border-box;
       outline: none;
     }
 
     .new-reply-form textarea:focus {
-      border-color: #1e3a8a;
+      border-color: #0A4756;
       background: #ffffff;
     }
 
@@ -1006,7 +1076,7 @@ export type DiscussionFilter = 'ALL' | 'ADVANCE' | 'QUESTION' | 'ANNOUNCEMENT';
     }
 
     .btn-submit-reply {
-      background: #1e3a8a;
+      background: #0A4756;
       color: #ffffff;
       border: none;
       padding: 8px 18px;
@@ -1017,7 +1087,7 @@ export type DiscussionFilter = 'ALL' | 'ADVANCE' | 'QUESTION' | 'ANNOUNCEMENT';
     }
 
     .btn-submit-reply:hover:not(:disabled) {
-      background: #1d4ed8;
+      background: #0E5A6B;
     }
 
     .btn-submit-reply:disabled {
@@ -1039,6 +1109,12 @@ export class StreamFeedComponent implements OnInit {
 
   // Vista de detalle de hilo
   selectedThread = signal<PostItem | null>(null);
+
+  // Formulario nueva línea de trabajo
+  isNewSpaceOpen = signal<boolean>(false);
+  newSpaceName = '';
+  newSpaceDescription = '';
+  isCreatingSpace = signal<boolean>(false);
 
   // Formulario nuevo hilo técnico
   isNewThreadOpen = signal<boolean>(false);
@@ -1092,6 +1168,28 @@ export class StreamFeedComponent implements OnInit {
     });
   }
 
+  createNewSpace() {
+    const name = this.newSpaceName.trim();
+    if (!name) return;
+    this.isCreatingSpace.set(true);
+    this.feedService.createSpace({
+      name,
+      description: this.newSpaceDescription.trim()
+    }).subscribe({
+      next: (created) => {
+        this.spaces.update(list => [...list, created]);
+        this.newSpaceName = '';
+        this.newSpaceDescription = '';
+        this.isCreatingSpace.set(false);
+        this.isNewSpaceOpen.set(false);
+        this.changeSpace(created.id);
+      },
+      error: () => {
+        this.isCreatingSpace.set(false);
+      }
+    });
+  }
+
   loadFeed() {
     this.feedService.getFeed(this.selectedSpaceId()).subscribe({
       next: (data) => this.posts.set(data),
@@ -1142,9 +1240,9 @@ export class StreamFeedComponent implements OnInit {
 
   getCategoryBadge(type: string): string {
     const map: Record<string, string> = {
-      ADVANCE: '📌 Avance Experimental',
-      QUESTION: '❓ Consulta Técnica',
-      ANNOUNCEMENT: '📢 Convocatoria'
+      ADVANCE: 'Avance Experimental',
+      QUESTION: 'Consulta Técnica',
+      ANNOUNCEMENT: 'Convocatoria'
     };
     return map[type] || 'Discusión';
   }

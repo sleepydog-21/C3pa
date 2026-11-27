@@ -15,18 +15,18 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
         @if (chatService.isContactsMenuOpen()) {
           <div class="contacts-popover">
             <div class="popover-header">
-              <span>Investigadores C3pa</span>
+              <span>Investigadores · Salud Metabólica</span>
               <button class="btn-close-popover" (click)="chatService.toggleContactsMenu()">✕</button>
             </div>
             <div class="contacts-list">
               <!-- Opción Asistente RAG -->
               <div class="contact-item ai-contact" (click)="openRag()">
                 <div class="contact-avatar-box">
-                  <span class="ai-icon">🤖</span>
+                  <span class="ai-icon">IA</span>
                   <span class="status-dot online"></span>
                 </div>
                 <div class="contact-meta">
-                  <strong>Asistente C3pa (RAG)</strong>
+                  <strong>Asistente Salud Metabólica</strong>
                   <small>Memoria viva del consorcio</small>
                 </div>
               </div>
@@ -52,9 +52,11 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
         <button
           class="btn-launcher-pill"
           (click)="chatService.toggleContactsMenu()"
-          title="Abrir directorio de chats del consorcio"
+          title="Abrir directorio de chats"
         >
-          <span class="pill-icon">💬</span>
+          <svg class="pill-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+          </svg>
           <span class="pill-label">Chats</span>
           <span class="pill-badge">{{ chatService.contacts().length }}</span>
         </button>
@@ -68,7 +70,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
             <!-- Header de la Ventana -->
             <div class="window-header" (click)="chatService.toggleMinimize(win.id)">
               <div class="header-left">
-                <span class="header-avatar-ai">🤖</span>
+                <span class="header-avatar-ai">IA</span>
                 <div class="header-title-box">
                   <span class="header-title">Asistente RAG</span>
                   <small class="header-status">Memoria Viva</small>
@@ -103,15 +105,21 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
                         <span class="bubble-time">{{ msg.timestamp | date:'shortTime' }}</span>
                       </div>
 
-                      <!-- Fuentes compactas en el popup -->
+                      <!-- Fuentes interactivas en el popup RAG -->
                       @if (msg.sources && msg.sources.length > 0) {
                         <div class="popup-sources">
-                          <span class="sources-label">Fuentes vinculadas:</span>
-                          @for (src of msg.sources.slice(0, 2); track $index) {
-                            <div class="mini-source-chip">
-                              <span class="src-icon">📄</span>
+                          <span class="sources-label">Fuentes vinculadas (clic para abrir evidencia):</span>
+                          @for (src of msg.sources; track $index) {
+                            <button
+                              type="button"
+                              class="mini-source-chip"
+                              (click)="goToSource(src)"
+                              [title]="'Abrir fuente: ' + (src.title || 'Evidencia C3pa')"
+                            >
+                              <span class="src-icon">{{ src.target_tab === 'pdf-viewer' ? '' : (src.target_tab === 'feed' ? '' : '') }}</span>
                               <span class="src-text">{{ src.title }}</span>
-                            </div>
+                              <span class="src-arrow">↗</span>
+                            </button>
                           }
                         </div>
                       }
@@ -132,10 +140,10 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
                 <!-- Chips Rápidos en Pop-up -->
                 <div class="quick-chips">
                   <button (click)="sendRagPrompt('¿Qué comentarios o dudas faltan resolver en los papers?')">
-                    ⏳ Dudas pendientes
+                    Dudas pendientes
                   </button>
                   <button (click)="sendRagPrompt('¿Qué ha publicado recientemente el laboratorio de Carlos?')">
-                    🔬 Avances Carlos
+                    Avances Carlos
                   </button>
                 </div>
 
@@ -158,7 +166,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
                     (click)="submitRagQuery()"
                     [disabled]="win.isLoading || !ragInputText.trim()"
                   >
-                    ➤
+                    →
                   </button>
                 </div>
               </div>
@@ -232,7 +240,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
                     (click)="submitDirectMessage(win.id)"
                     [disabled]="!directInputMap[win.id]"
                   >
-                    ➤
+                    →
                   </button>
                 </div>
               </div>
@@ -270,9 +278,9 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
     }
 
     .btn-launcher-pill {
-      background: #1e3a8a;
+      background: #0A4756;
       color: #ffffff;
-      border: 1px solid #1e40af;
+      border: 1px solid #0E5A6B;
       padding: 9px 16px;
       border-radius: 24px 24px 0 0;
       font-size: 0.86rem;
@@ -286,7 +294,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
     }
 
     .btn-launcher-pill:hover {
-      background: #1d4ed8;
+      background: #0E5A6B;
     }
 
     .pill-icon {
@@ -322,7 +330,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
     }
 
     .popover-header {
-      background: #f8fafc;
+      background: #F3F6F5;
       padding: 10px 14px;
       border-bottom: 1px solid #e2e8f0;
       display: flex;
@@ -330,13 +338,13 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
       align-items: center;
       font-size: 0.85rem;
       font-weight: 700;
-      color: #0f172a;
+      color: #17262E;
     }
 
     .btn-close-popover {
       background: transparent;
       border: none;
-      color: #64748b;
+      color: #55666D;
       cursor: pointer;
       font-size: 0.9rem;
     }
@@ -357,16 +365,16 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
     }
 
     .contact-item:hover {
-      background: #f8fafc;
+      background: #F3F6F5;
     }
 
     .contact-item.ai-contact {
-      background: #eff6ff;
-      border-bottom: 1px solid #dbeafe;
+      background: #EBF3F4;
+      border-bottom: 1px solid #DCEAEC;
     }
 
     .contact-item.ai-contact:hover {
-      background: #dbeafe;
+      background: #DCEAEC;
     }
 
     .contact-avatar-box {
@@ -412,7 +420,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
 
     .contact-meta strong {
       font-size: 0.82rem;
-      color: #0f172a;
+      color: #17262E;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -420,7 +428,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
 
     .contact-meta small {
       font-size: 0.72rem;
-      color: #64748b;
+      color: #55666D;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -443,7 +451,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
     }
 
     .window-header {
-      background: #1e3a8a;
+      background: #0A4756;
       color: #ffffff;
       padding: 10px 12px;
       border-radius: 9px 9px 0 0;
@@ -455,7 +463,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
     }
 
     .rag-window .window-header {
-      background: #1e3a8a;
+      background: #0A4756;
     }
 
     .header-left {
@@ -528,15 +536,15 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
       height: 380px;
       display: flex;
       flex-direction: column;
-      background: #f8fafc;
+      background: #F3F6F5;
     }
 
     .researcher-intro-bar {
-      background: #eff6ff;
-      border-bottom: 1px solid #dbeafe;
+      background: #EBF3F4;
+      border-bottom: 1px solid #DCEAEC;
       padding: 6px 12px;
       font-size: 0.72rem;
-      color: #1e40af;
+      color: #0E5A6B;
       font-weight: 500;
       text-align: center;
     }
@@ -561,7 +569,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
     }
 
     .message-row.user .bubble {
-      background: #1e3a8a;
+      background: #0A4756;
       color: #ffffff;
       border-bottom-right-radius: 2px;
     }
@@ -576,7 +584,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
 
     .message-row.bot .bubble, .message-row.them .bubble {
       background: #ffffff;
-      color: #0f172a;
+      color: #17262E;
       border: 1px solid #e2e8f0;
       border-bottom-left-radius: 2px;
       box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
@@ -597,7 +605,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
 
     .bubble-time {
       font-size: 0.65rem;
-      color: #64748b;
+      color: #55666D;
       margin-top: 4px;
       display: block;
       text-align: right;
@@ -613,28 +621,56 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
 
     .sources-label {
       font-size: 0.68rem;
-      color: #1e40af;
+      color: #0E5A6B;
       font-weight: 700;
     }
 
     .mini-source-chip {
-      background: #ffffff;
-      border: 1px solid #cbd5e1;
-      border-radius: 4px;
-      padding: 3px 6px;
-      font-size: 0.7rem;
-      color: #0f172a;
+      background: #EBF3F4;
+      border: 1px solid #BCD6DB;
+      border-radius: 6px;
+      padding: 5px 8px;
+      font-size: 0.72rem;
+      color: #0E5A6B;
       display: flex;
       align-items: center;
-      gap: 4px;
-      overflow: hidden;
-      white-space: nowrap;
-      text-overflow: ellipsis;
+      gap: 6px;
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+      transition: all 0.15s ease-in-out;
+      width: 100%;
+      box-sizing: border-box;
+      text-decoration: none;
+    }
+
+    .mini-source-chip:hover {
+      background: #DCEAEC;
+      border-color: #0E5A6B;
+      color: #0A4756;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.2);
+      transform: translateY(-1px);
+    }
+
+    .src-icon {
+      font-size: 0.85rem;
+      flex-shrink: 0;
     }
 
     .src-text {
+      flex: 1;
       overflow: hidden;
+      white-space: nowrap;
       text-overflow: ellipsis;
+      font-weight: 600;
+    }
+
+    .src-arrow {
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: #0E5A6B;
+      flex-shrink: 0;
+      margin-left: auto;
     }
 
     /* Chips Rápidos */
@@ -660,9 +696,9 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
     }
 
     .quick-chips button:hover {
-      background: #eff6ff;
-      border-color: #1e40af;
-      color: #1e40af;
+      background: #EBF3F4;
+      border-color: #0E5A6B;
+      color: #0E5A6B;
     }
 
     /* Footer con Input */
@@ -676,9 +712,9 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
 
     .window-footer input {
       flex: 1;
-      background: #f8fafc;
+      background: #F3F6F5;
       border: 1px solid #cbd5e1;
-      color: #0f172a;
+      color: #17262E;
       padding: 6px 10px;
       border-radius: 6px;
       font-size: 0.82rem;
@@ -686,12 +722,12 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
     }
 
     .window-footer input:focus {
-      border-color: #1e40af;
+      border-color: #0E5A6B;
       background: #ffffff;
     }
 
     .btn-send {
-      background: #1e40af;
+      background: #0E5A6B;
       color: #ffffff;
       border: none;
       border-radius: 6px;
@@ -702,7 +738,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
     }
 
     .btn-send:hover:not(:disabled) {
-      background: #1d4ed8;
+      background: #0E5A6B;
     }
 
     .btn-send:disabled {
@@ -734,11 +770,25 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
     }
   `]
 })
-export class FloatingChatDockComponent {
+export class FloatingChatDockComponent implements AfterViewChecked {
   chatService = inject(ChatDockService);
+
+  @ViewChildren('scrollContainer') scrollContainers!: QueryList<ElementRef>;
 
   ragInputText = '';
   directInputMap: { [key: string]: string } = {};
+
+  ngAfterViewChecked(): void {
+    if (this.scrollContainers) {
+      this.scrollContainers.forEach(c => {
+        try {
+          if (c?.nativeElement) {
+            c.nativeElement.scrollTop = c.nativeElement.scrollHeight;
+          }
+        } catch {}
+      });
+    }
+  }
 
   openRag(): void {
     this.chatService.openRagChat();
@@ -769,6 +819,16 @@ export class FloatingChatDockComponent {
     } else {
       this.ragInputText = text;
     }
+  }
+
+  goToSource(source: any): void {
+    if (!source) return;
+    if (source.link_url && typeof source.link_url === 'string' && source.link_url.startsWith('http')) {
+      window.open(source.link_url, '_blank');
+      return;
+    }
+    const event = new CustomEvent('navigate-to-deep-link', { detail: source });
+    window.dispatchEvent(event);
   }
 
   onVoiceDirectInput(winId: string, text: string): void {

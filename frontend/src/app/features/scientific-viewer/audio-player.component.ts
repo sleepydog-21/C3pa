@@ -10,7 +10,7 @@ import { AudioSegment } from '../../core/models/scientific.models';
   template: `
     <div class="voice-note-card">
       <div class="note-header">
-        <div class="author-badge">🎙️ Nota de Voz Científica</div>
+        <div class="author-badge"> Nota de Voz Científica</div>
         <div class="audio-info">
           <strong>{{ authorName() }}</strong>
           <span>{{ recordingDate() | date:'mediumDate' }}</span>
@@ -54,7 +54,7 @@ import { AudioSegment } from '../../core/models/scientific.models';
       border: 1px solid #e2e8f0;
       border-radius: 12px;
       padding: 18px;
-      color: #0f172a;
+      color: #17262E;
       max-width: 650px;
       box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -66,23 +66,23 @@ import { AudioSegment } from '../../core/models/scientific.models';
       margin-bottom: 12px;
     }
     .author-badge {
-      background: #eff6ff;
-      border: 1px solid #bfdbfe;
+      background: #EBF3F4;
+      border: 1px solid #BCD6DB;
       padding: 4px 10px;
       border-radius: 6px;
       font-size: 12px;
-      color: #1e40af;
+      color: #0E5A6B;
       font-weight: 600;
     }
     .audio-info {
       text-align: right;
       font-size: 13px;
-      color: #0f172a;
+      color: #17262E;
     }
     .audio-info span {
       display: block;
       font-size: 11px;
-      color: #64748b;
+      color: #55666D;
     }
     .player-controls {
       margin-bottom: 16px;
@@ -93,7 +93,7 @@ import { AudioSegment } from '../../core/models/scientific.models';
       border-radius: 8px;
     }
     .transcript-section {
-      background: #f8fafc;
+      background: #F3F6F5;
       border-radius: 8px;
       padding: 14px;
       border: 1px solid #e2e8f0;
@@ -101,7 +101,7 @@ import { AudioSegment } from '../../core/models/scientific.models';
     .transcript-header {
       font-size: 12px;
       font-weight: 600;
-      color: #64748b;
+      color: #55666D;
       display: block;
       margin-bottom: 10px;
     }
@@ -125,12 +125,12 @@ import { AudioSegment } from '../../core/models/scientific.models';
       background: #f1f5f9;
     }
     .segment-item.active {
-      background: #eff6ff;
-      border-left: 3px solid #1e40af;
+      background: #EBF3F4;
+      border-left: 3px solid #0E5A6B;
     }
     .timestamp-tag {
       background: #ffffff;
-      color: #1e40af;
+      color: #0E5A6B;
       border: 1px solid #cbd5e1;
       font-family: monospace;
       font-size: 11px;

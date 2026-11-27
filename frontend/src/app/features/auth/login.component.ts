@@ -10,69 +10,60 @@ import { AuthService } from '../../core/services/auth.service';
   template: `
     <div class="login-wrapper">
       <div class="login-container">
-        <!-- Tarjeta Principal de Inicio de Sesión -->
         <div class="login-card">
-          <!-- Logo & Encabezado Institucional -->
           <div class="login-header">
-            <div class="logo-badge">
-              <span class="logo-icon">🧬</span>
+            <div class="logos-row">
+              <img src="assets/img/logo_c3.png" alt="C3-UNAM" class="inst-logo" />
+              <img src="assets/img/logo_lncc.png" alt="LNCC" class="inst-logo" />
             </div>
-            <h1 class="logo-title">C3pa</h1>
-            <p class="tagline">Plataforma de Colaboración y Modelado Metabólico</p>
-            <span class="consortium-tag">Consorcio de Ciencias de la Complejidad (C3)</span>
+            <p class="eyebrow">Laboratorio Nacional de Ciencias de la Complejidad · C3-UNAM</p>
+            <h1 class="logo-title">Megaproyecto de Salud Metabólica</h1>
+            <p class="tagline">
+              Inicia sesión con tu cuenta habitual del sitio LNCC / C3-UNAM.
+            </p>
           </div>
 
-          <!-- Mensaje de Error si aplica -->
           <div *ngIf="errorMessage()" class="alert-error">
-            <span>⚠️ {{ errorMessage() }}</span>
+            <span> {{ errorMessage() }}</span>
           </div>
 
-          <!-- Formulario de Acceso -->
           <form class="login-form" (ngSubmit)="handleLogin()">
             <div class="form-group">
-              <label for="email">Correo Institucional</label>
-              <div class="input-with-icon">
-                <span class="input-icon">✉️</span>
-                <input
-                  id="email"
-                  type="email"
-                  [(ngModel)]="email"
-                  name="email"
-                  required
-                  placeholder="ejemplo@c3.unam.mx"
-                  autocomplete="email"
-                />
-              </div>
+              <label for="email">Usuario o correo de LNCC</label>
+              <input
+                id="email"
+                type="text"
+                [(ngModel)]="email"
+                name="email"
+                required
+                placeholder="usuario o nombre@c3.unam.mx"
+                autocomplete="username"
+              />
             </div>
 
             <div class="form-group">
               <label for="password">Contraseña</label>
-              <div class="input-with-icon">
-                <span class="input-icon">🔒</span>
-                <input
-                  id="password"
-                  type="password"
-                  [(ngModel)]="password"
-                  name="password"
-                  required
-                  placeholder="Ingresa tu contraseña"
-                  autocomplete="current-password"
-                />
-              </div>
+              <input
+                id="password"
+                type="password"
+                [(ngModel)]="password"
+                name="password"
+                required
+                placeholder="Ingresa tu contraseña"
+                autocomplete="current-password"
+              />
             </div>
 
             <button type="submit" class="btn-submit" [disabled]="isLoading()">
-              <span *ngIf="!isLoading()">Ingresar a C3pa →</span>
-              <span *ngIf="isLoading()">Validando credenciales...</span>
+              <span *ngIf="!isLoading()">Entrar a la plataforma →</span>
+              <span *ngIf="isLoading()">Verificando acceso...</span>
             </button>
           </form>
 
-          <!-- Separador -->
           <div class="divider">
-            <span>o ingresa con una cuenta de prueba</span>
+            <span>Acceso rápido de prueba</span>
           </div>
 
-          <!-- Accesos Rápidos de Demostración -->
           <div class="demo-accounts">
             <button
               type="button"
@@ -80,12 +71,11 @@ import { AuthService } from '../../core/services/auth.service';
               (click)="quickLogin('admin@c3pa.org', 'admin')"
               [disabled]="isLoading()"
             >
-              <div class="demo-avatar">🛡️</div>
               <div class="demo-info">
-                <strong>Administrador / Coordinador</strong>
-                <small>admin&#64;c3pa.org</small>
+                <strong>Administrador / Coordinación</strong>
+                <small>admin&#64;c3pa.org · LNCC / C3-UNAM</small>
               </div>
-              <span class="demo-arrow">›</span>
+              <span class="demo-arrow">→</span>
             </button>
 
             <button
@@ -94,12 +84,11 @@ import { AuthService } from '../../core/services/auth.service';
               (click)="quickLogin('elena.ramos@cinvestav.mx', 'c3pa')"
               [disabled]="isLoading()"
             >
-              <div class="demo-avatar">🔬</div>
               <div class="demo-info">
                 <strong>Dra. Elena Ramos</strong>
-                <small>CINVESTAV • Biología de Sistemas</small>
+                <small>INSP · Salud Pública</small>
               </div>
-              <span class="demo-arrow">›</span>
+              <span class="demo-arrow">→</span>
             </button>
 
             <button
@@ -108,18 +97,16 @@ import { AuthService } from '../../core/services/auth.service';
               (click)="quickLogin('carlos.mendez@unam.mx', 'c3pa')"
               [disabled]="isLoading()"
             >
-              <div class="demo-avatar">🧪</div>
               <div class="demo-info">
                 <strong>Dr. Carlos Méndez</strong>
-                <small>UNAM • Modelado Metabólico</small>
+                <small>C3-UNAM · Sistemas Complejos</small>
               </div>
-              <span class="demo-arrow">›</span>
+              <span class="demo-arrow">→</span>
             </button>
           </div>
 
-          <!-- Pie Institucional -->
           <div class="login-footer">
-            <p>Acceso restringido exclusivamente a miembros acreditados del consorcio de investigación.</p>
+            <p>INSP · INCMNSZ · INMEGEN · CENAPRECE · C3-UNAM</p>
           </div>
         </div>
       </div>
@@ -128,170 +115,143 @@ import { AuthService } from '../../core/services/auth.service';
   styles: [`
     .login-wrapper {
       min-height: 100vh;
-      background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+      background: var(--sm-bg, #F3F6F5);
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 24px;
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      padding: 28px 20px;
+      font-family: var(--sm-sans, 'IBM Plex Sans', sans-serif);
+      color: var(--sm-ink, #17262E);
       box-sizing: border-box;
     }
     .login-container {
       width: 100%;
-      max-width: 480px;
+      max-width: 470px;
     }
     .login-card {
-      background: #ffffff;
-      border-radius: 16px;
-      padding: 36px 32px;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
-      border: 1px solid #e2e8f0;
+      background: var(--sm-surface, #FFFFFF);
+      border-radius: 10px;
+      padding: 34px 32px 28px;
+      border: 1px solid var(--sm-line, #C9D5D6);
+      border-top: 4px solid var(--sm-teal, #0E5A6B);
+      box-shadow: 0 10px 28px rgba(23, 38, 46, 0.07);
       display: flex;
       flex-direction: column;
-      gap: 20px;
+      gap: 18px;
     }
     .login-header {
       text-align: center;
       display: flex;
       flex-direction: column;
       align-items: center;
+      gap: 6px;
     }
-    .logo-badge {
-      width: 58px;
-      height: 58px;
-      background: #eff6ff;
-      border: 2px solid #bfdbfe;
-      border-radius: 14px;
+    .logos-row {
       display: flex;
       align-items: center;
       justify-content: center;
-      margin-bottom: 12px;
+      gap: 14px;
+      margin-bottom: 6px;
     }
-    .logo-icon {
-      font-size: 28px;
+    .inst-logo {
+      height: 36px;
+      width: auto;
+      object-fit: contain;
+    }
+    .eyebrow {
+      margin: 0;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--sm-teal, #0E5A6B);
+      letter-spacing: 0.02em;
     }
     .logo-title {
-      margin: 0;
-      font-size: 32px;
-      font-weight: 800;
-      color: #1e3a8a;
-      letter-spacing: -0.5px;
+      margin: 2px 0 0;
+      font-family: var(--sm-serif, 'Newsreader', Georgia, serif);
+      font-size: 1.75rem;
+      font-weight: 500;
+      line-height: 1.12;
+      color: var(--sm-ink, #17262E);
+      letter-spacing: -0.015em;
     }
     .tagline {
-      margin: 6px 0 0;
-      font-size: 14px;
-      color: #475569;
-      font-weight: 500;
-      text-align: center;
-    }
-    .consortium-tag {
-      display: inline-block;
-      margin-top: 8px;
-      background: #f1f5f9;
-      color: #0f172a;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 3px 10px;
-      border-radius: 20px;
-      border: 1px solid #cbd5e1;
-      text-transform: uppercase;
-      letter-spacing: 0.3px;
+      margin: 2px 0 0;
+      font-size: 0.88rem;
+      color: var(--sm-muted, #55666D);
+      line-height: 1.45;
+      max-width: 38ch;
     }
     .alert-error {
       background: #fef2f2;
       border: 1px solid #fecaca;
       color: #991b1b;
-      padding: 10px 14px;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 500;
-      animation: fadeIn 0.2s ease;
-    }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(-4px); }
-      to { opacity: 1; transform: translateY(0); }
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-size: 0.85rem;
     }
     .login-form {
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 14px;
     }
     .form-group {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 5px;
     }
     .form-group label {
-      font-size: 12px;
-      font-weight: 700;
-      color: #334155;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--sm-ink, #17262E);
     }
-    .input-with-icon {
-      position: relative;
-      display: flex;
-      align-items: center;
-    }
-    .input-icon {
-      position: absolute;
-      left: 12px;
-      font-size: 15px;
-      color: #64748b;
-      pointer-events: none;
-    }
-    .input-with-icon input {
+    .form-group input {
       width: 100%;
-      padding: 10px 12px 10px 38px;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      font-size: 14px;
-      color: #0f172a;
-      outline: none;
-      transition: all 0.15s ease;
       box-sizing: border-box;
-      background: #f8fafc;
-    }
-    .input-with-icon input:focus {
-      border-color: #1e40af;
+      padding: 10px 12px;
+      border: 1px solid var(--sm-line, #C9D5D6);
+      border-radius: 6px;
       background: #ffffff;
-      box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.15);
+      color: var(--sm-ink, #17262E);
+      font-size: 0.92rem;
+      font-family: inherit;
+    }
+    .form-group input:focus {
+      outline: none;
+      border-color: var(--sm-teal, #0E5A6B);
+      box-shadow: 0 0 0 3px rgba(14, 90, 107, 0.12);
     }
     .btn-submit {
-      margin-top: 4px;
-      background: #1e3a8a;
+      width: 100%;
+      padding: 11px 16px;
+      background: var(--sm-teal, #0E5A6B);
       color: #ffffff;
       border: none;
-      padding: 12px;
-      border-radius: 8px;
-      font-size: 14px;
-      font-weight: 700;
+      border-radius: 6px;
+      font-size: 0.93rem;
+      font-weight: 600;
       cursor: pointer;
-      transition: background 0.15s;
+      transition: background 0.15s ease;
     }
     .btn-submit:hover:not(:disabled) {
-      background: #1d4ed8;
+      background: var(--sm-teal-deep, #0A4756);
     }
     .btn-submit:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
+      opacity: 0.65;
+      cursor: wait;
     }
     .divider {
       display: flex;
       align-items: center;
-      text-align: center;
-      margin: 4px 0;
+      gap: 10px;
+      color: var(--sm-muted, #55666D);
+      font-size: 0.78rem;
     }
-    .divider::before, .divider::after {
+    .divider::before,
+    .divider::after {
       content: '';
       flex: 1;
-      border-bottom: 1px solid #e2e8f0;
-    }
-    .divider span {
-      padding: 0 10px;
-      font-size: 11px;
-      color: #94a3b8;
-      text-transform: uppercase;
-      font-weight: 600;
-      letter-spacing: 0.5px;
+      height: 1px;
+      background: var(--sm-line, #C9D5D6);
     }
     .demo-accounts {
       display: flex;
@@ -301,61 +261,49 @@ import { AuthService } from '../../core/services/auth.service';
     .btn-demo {
       display: flex;
       align-items: center;
-      gap: 12px;
-      padding: 10px 14px;
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 10px;
+      justify-content: space-between;
+      padding: 9px 12px;
+      background: var(--sm-bg, #F3F6F5);
+      border: 1px solid var(--sm-line, #C9D5D6);
+      border-radius: 6px;
       cursor: pointer;
       text-align: left;
-      transition: all 0.15s ease;
+      transition: background 0.15s ease, border-color 0.15s ease;
     }
-    .btn-demo:hover {
-      background: #eff6ff;
-      border-color: #bfdbfe;
-      transform: translateY(-1px);
+    .btn-demo:hover:not(:disabled) {
+      background: var(--sm-teal-soft, #DCEAEC);
+      border-color: var(--sm-teal, #0E5A6B);
     }
     .btn-demo.admin {
-      background: #f0fdf4;
-      border-color: #bbf7d0;
-    }
-    .btn-demo.admin:hover {
-      background: #dcfce7;
-      border-color: #86efac;
-    }
-    .demo-avatar {
-      font-size: 20px;
-      line-height: 1;
+      border-left: 3px solid var(--sm-amber, #D9A21B);
     }
     .demo-info {
-      flex: 1;
       display: flex;
       flex-direction: column;
+      gap: 1px;
     }
     .demo-info strong {
-      font-size: 12px;
-      color: #0f172a;
+      font-size: 0.85rem;
+      color: var(--sm-ink, #17262E);
     }
     .demo-info small {
-      font-size: 11px;
-      color: #64748b;
+      font-size: 0.76rem;
+      color: var(--sm-muted, #55666D);
     }
     .demo-arrow {
-      font-size: 18px;
-      color: #94a3b8;
-      font-weight: bold;
+      color: var(--sm-teal, #0E5A6B);
+      font-weight: 700;
     }
     .login-footer {
+      border-top: 1px solid var(--sm-line, #C9D5D6);
+      padding-top: 12px;
       text-align: center;
-      border-top: 1px solid #f1f5f9;
-      padding-top: 14px;
-      margin-top: 4px;
     }
     .login-footer p {
       margin: 0;
-      font-size: 11px;
-      color: #94a3b8;
-      line-height: 1.4;
+      font-size: 0.74rem;
+      color: var(--sm-muted, #55666D);
+      letter-spacing: 0.03em;
     }
   `]
 })
@@ -367,9 +315,9 @@ export class LoginComponent {
   isLoading = signal<boolean>(false);
   errorMessage = signal<string | null>(null);
 
-  handleLogin() {
+  handleLogin(): void {
     if (!this.email.trim() || !this.password.trim()) {
-      this.errorMessage.set('Por favor ingresa tu correo y contraseña.');
+      this.errorMessage.set('Ingresa tu usuario o correo de LNCC y tu contraseña.');
       return;
     }
 
@@ -382,14 +330,14 @@ export class LoginComponent {
       },
       error: (err) => {
         this.isLoading.set(false);
-        this.errorMessage.set(err?.error?.detail || 'Error de acceso. Verifica tus credenciales.');
+        this.errorMessage.set(err?.error?.detail || 'Usuario, correo o contraseña incorrectos.');
       }
     });
   }
 
-  quickLogin(email: string, pass: string) {
+  quickLogin(email: string, password: string): void {
     this.email = email;
-    this.password = pass;
+    this.password = password;
     this.handleLogin();
   }
 }

@@ -25,7 +25,7 @@ export interface BatchQueueItem {
       <!-- Encabezado Institucional -->
       <div class="uploader-header">
         <div>
-          <h3>📥 Repositorio y Carga de Materiales Científicos</h3>
+          <h3>Repositorio y Carga de Materiales Científicos</h3>
           <p>Sube artículos individuales o en lote (PDFs), fotografías/micrografías o notas de voz para discusión asíncrona.</p>
         </div>
       </div>
@@ -36,19 +36,19 @@ export interface BatchQueueItem {
           [class.active]="selectedType() === 'PDF'"
           (click)="setType('PDF')"
         >
-          📄 Artículos Científicos (PDF / Carga Múltiple)
+          Artículos Científicos (PDF / Carga Múltiple)
         </button>
         <button
           [class.active]="selectedType() === 'IMAGE'"
           (click)="setType('IMAGE')"
         >
-          🖼️ Fotografía / Micrografía
+          Fotografía / Micrografía
         </button>
         <button
           [class.active]="selectedType() === 'AUDIO'"
           (click)="setType('AUDIO')"
         >
-          🎙️ Nota de Voz Científica
+           Nota de Voz Científica
         </button>
       </div>
 
@@ -75,12 +75,12 @@ export interface BatchQueueItem {
               id="pdfMultiInput"
             />
             <label for="pdfMultiInput" class="dropzone-label">
-              <span class="icon">📚</span>
+              <span class="icon"></span>
               <span class="file-name-text">
                 Haz clic o arrastra uno o varios artículos PDF aquí
               </span>
               <small>
-                ✨ Soporta selección múltiple simultánea con extracción automática de título, autores y DOI mediante IA para el RAG
+                Soporta selección múltiple simultánea con extracción automática de título, autores y DOI mediante IA para el RAG
               </small>
             </label>
           </div>
@@ -90,7 +90,7 @@ export interface BatchQueueItem {
             <div class="batch-queue-section">
               <div class="queue-toolbar">
                 <div class="queue-stats">
-                  <strong>📋 Artículos en cola de carga:</strong>
+                  <strong>Artículos en cola de carga:</strong>
                   <span class="stat-pill">{{ batchQueue().length }} archivo(s)</span>
                   <span class="stat-pill-sub">{{ getBatchTotalSize() }}</span>
                 </div>
@@ -126,7 +126,7 @@ export interface BatchQueueItem {
                         <!-- Columna Archivo -->
                         <td>
                           <div class="file-col">
-                            <span class="pdf-icon">📄</span>
+                            <span class="pdf-icon"></span>
                             <div class="file-meta">
                               <span class="file-name" [title]="item.file.name">{{ item.file.name }}</span>
                               <span class="file-size">{{ formatBytes(item.file.size) }}</span>
@@ -167,7 +167,7 @@ export interface BatchQueueItem {
                         <td>
                           @if (item.isDuplicate) {
                             <span class="badge-status duplicate" title="Ya existe en la biblioteca. Si se sube, el backend lo omitirá automáticamente para no duplicar datos ni vectores RAG.">
-                              ⚠️ Ya en biblioteca
+                               Ya en biblioteca
                             </span>
                           }
                           @if (item.status === 'DETECTING') {
@@ -184,11 +184,11 @@ export interface BatchQueueItem {
                             </span>
                           } @else if (item.status === 'DONE') {
                             <span class="badge-status done">
-                              🎉 Indexado en RAG
+                              Indexado en RAG
                             </span>
                           } @else if (item.status === 'ERROR') {
                             <span class="badge-status error">
-                              ⚠️ Error
+                               Error
                             </span>
                           }
                         </td>
@@ -232,7 +232,7 @@ export interface BatchQueueItem {
                   @if (isUploading()) {
                     <span class="spinner-inline"></span> Subiendo e Indexando {{ batchQueue().length }} Artículos...
                   } @else {
-                    🚀 Subir e Indexar {{ batchQueue().length }} Artículo(s) al Consorcio
+                    Subir e Indexar {{ batchQueue().length }} Artículo(s) al Consorcio
                   }
                 </button>
               </div>
@@ -243,11 +243,11 @@ export interface BatchQueueItem {
           @if (uploadSuccessMessage()) {
             <div class="alert-success">
               <div class="alert-content">
-                <span class="alert-icon">✅</span>
+                <span class="alert-icon"></span>
                 <span>{{ uploadSuccessMessage() }}</span>
               </div>
               <button class="btn-goto-library" (click)="navigateToLibrary.emit()">
-                📚 Ir a la Biblioteca de Artículos &rarr;
+                Ir a la Biblioteca de Artículos &rarr;
               </button>
             </div>
           }
@@ -271,7 +271,7 @@ export interface BatchQueueItem {
             <div class="file-dropzone">
               <input type="file" accept="image/*" (change)="onSingleFileSelected($event)" id="imgInput" />
               <label for="imgInput" class="dropzone-label">
-                <span class="icon">🖼️</span>
+                <span class="icon"></span>
                 <span>{{ selectedSingleFile ? selectedSingleFile.name : 'Seleccionar fotografía o micrografía' }}</span>
                 <small>Formatos: JPEG, PNG, WebP, TIFF</small>
               </label>
@@ -289,11 +289,11 @@ export interface BatchQueueItem {
               <div class="recorder-actions">
                 @if (!isRecording()) {
                   <button class="btn-record" (click)="startAudioRecording()">
-                    🔴 Grabar con Micrófono
+                    Grabar con Micrófono
                   </button>
                 } @else {
                   <button class="btn-stop" (click)="stopAudioRecording()">
-                    ⏹️ Finalizar Grabación ({{ recordingDuration() }}s)
+                    Finalizar Grabación ({{ recordingDuration() }}s)
                   </button>
                 }
 
@@ -301,7 +301,7 @@ export interface BatchQueueItem {
 
                 <input type="file" accept="audio/*" (change)="onSingleFileSelected($event)" id="audioFileInput" />
                 <label for="audioFileInput" class="btn-file-audio">
-                  📁 Subir archivo de audio
+                  Subir archivo de audio
                 </label>
               </div>
 
@@ -313,7 +313,7 @@ export interface BatchQueueItem {
               }
 
               <p class="whisper-hint">
-                ✨ <em>OpenAI Whisper transcribirá automáticamente este audio para que pueda ser citado y buscado en el RAG.</em>
+                <em>OpenAI Whisper transcribirá automáticamente este audio para que pueda ser citado y buscado en el RAG.</em>
               </p>
             </div>
           }
@@ -336,11 +336,11 @@ export interface BatchQueueItem {
           @if (uploadSuccessMessage()) {
             <div class="alert-success">
               <div class="alert-content">
-                <span class="alert-icon">✅</span>
+                <span class="alert-icon"></span>
                 <span>{{ uploadSuccessMessage() }}</span>
               </div>
               <button class="btn-goto-library" (click)="navigateToLibrary.emit()">
-                📚 Ir a la Biblioteca de Artículos &rarr;
+                Ir a la Biblioteca de Artículos &rarr;
               </button>
             </div>
           }
@@ -349,7 +349,7 @@ export interface BatchQueueItem {
 
       <!-- Lista de Recursos Subidos Recientemente -->
       <div class="resources-list-section">
-        <h4>📚 Materiales Compartidos Recientemente en el Consorcio</h4>
+        <h4>Materiales Compartidos Recientemente en el Consorcio</h4>
         <div class="resources-grid">
           @for (res of recentResources(); track res.id) {
             <div class="resource-card">
@@ -371,7 +371,7 @@ export interface BatchQueueItem {
               }
               <div class="card-actions">
                 <a [href]="resourceService.getResourceDownloadUrl(res.id)" target="_blank" class="btn-download">
-                  ⬇️ Descargar
+                  ⬇ Descargar
                 </a>
               </div>
             </div>
@@ -390,18 +390,18 @@ export interface BatchQueueItem {
       max-width: 1040px;
       margin: 0 auto;
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      color: #0f172a;
+      color: #17262E;
     }
     .uploader-header h3 {
       margin: 0 0 6px 0;
       font-size: 20px;
-      color: #1e3a8a;
+      color: #0A4756;
       font-weight: 700;
     }
     .uploader-header p {
       margin: 0;
       font-size: 14px;
-      color: #64748b;
+      color: #55666D;
     }
     .type-selector {
       display: flex;
@@ -425,8 +425,8 @@ export interface BatchQueueItem {
       color: #1e293b;
     }
     .type-selector button.active {
-      background: #1e3a8a;
-      border-color: #1e3a8a;
+      background: #0A4756;
+      border-color: #0A4756;
       color: #ffffff;
     }
 
@@ -447,14 +447,14 @@ export interface BatchQueueItem {
       border-radius: 10px;
       padding: 26px 20px;
       text-align: center;
-      background: #f8fafc;
+      background: #F3F6F5;
       cursor: pointer;
       transition: all 0.2s ease;
       position: relative;
     }
     .file-dropzone:hover, .file-dropzone.drag-over {
-      border-color: #1e3a8a;
-      background: #eff6ff;
+      border-color: #0A4756;
+      background: #EBF3F4;
     }
     .file-dropzone.has-queue {
       padding: 16px 20px;
@@ -486,7 +486,7 @@ export interface BatchQueueItem {
       color: #1e293b;
     }
     .dropzone-label small {
-      color: #64748b;
+      color: #55666D;
       font-size: 12px;
     }
 
@@ -495,7 +495,7 @@ export interface BatchQueueItem {
       display: flex;
       flex-direction: column;
       gap: 14px;
-      background: #f8fafc;
+      background: #F3F6F5;
       border: 1px solid #e2e8f0;
       border-radius: 10px;
       padding: 18px;
@@ -523,7 +523,7 @@ export interface BatchQueueItem {
       font-size: 12px;
     }
     .stat-pill-sub {
-      color: #64748b;
+      color: #55666D;
       font-size: 12px;
     }
     .queue-actions {
@@ -534,7 +534,7 @@ export interface BatchQueueItem {
     .btn-add-more {
       background: #ffffff;
       border: 1px solid #cbd5e1;
-      color: #1e3a8a;
+      color: #0A4756;
       padding: 6px 12px;
       border-radius: 6px;
       font-size: 12px;
@@ -614,7 +614,7 @@ export interface BatchQueueItem {
     }
     .file-name {
       font-weight: 600;
-      color: #0f172a;
+      color: #17262E;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -622,7 +622,7 @@ export interface BatchQueueItem {
     }
     .file-size {
       font-size: 11px;
-      color: #64748b;
+      color: #55666D;
     }
 
     .input-table-title {
@@ -632,7 +632,7 @@ export interface BatchQueueItem {
       border: 1px solid #cbd5e1;
       border-radius: 6px;
       font-size: 12px;
-      color: #0f172a;
+      color: #17262E;
       font-weight: 500;
     }
     .input-table-authors {
@@ -652,7 +652,7 @@ export interface BatchQueueItem {
       border: 1px solid #e2e8f0;
       border-radius: 4px;
       font-size: 10px;
-      color: #64748b;
+      color: #55666D;
       font-family: monospace;
     }
 
@@ -667,9 +667,9 @@ export interface BatchQueueItem {
       white-space: nowrap;
     }
     .badge-status.detecting {
-      background: #eff6ff;
-      color: #1e40af;
-      border: 1px solid #bfdbfe;
+      background: #EBF3F4;
+      color: #0E5A6B;
+      border: 1px solid #BCD6DB;
     }
     .badge-status.ready {
       background: #f1f5f9;
@@ -677,7 +677,7 @@ export interface BatchQueueItem {
       border: 1px solid #cbd5e1;
     }
     .badge-status.uploading {
-      background: #fef3c7;
+      background: #F7EBC8;
       color: #92400e;
       border: 1px solid #fde68a;
     }
@@ -728,12 +728,12 @@ export interface BatchQueueItem {
     }
     .progress-bar-fill {
       height: 100%;
-      background: #1e3a8a;
+      background: #0A4756;
       transition: width 0.3s ease;
     }
     .progress-text {
       font-size: 12px;
-      color: #1e3a8a;
+      color: #0A4756;
       font-weight: 600;
       text-align: right;
     }
@@ -743,7 +743,7 @@ export interface BatchQueueItem {
       justify-content: flex-end;
     }
     .btn-submit-batch {
-      background: #1e3a8a;
+      background: #0A4756;
       color: #ffffff;
       border: none;
       padding: 12px 24px;
@@ -757,7 +757,7 @@ export interface BatchQueueItem {
       transition: background 0.15s;
     }
     .btn-submit-batch:hover:not(:disabled) {
-      background: #1d4ed8;
+      background: #0E5A6B;
     }
     .btn-submit-batch:disabled {
       opacity: 0.55;
@@ -788,7 +788,7 @@ export interface BatchQueueItem {
       font-size: 16px;
     }
     .btn-goto-library {
-      background: #1e3a8a;
+      background: #0A4756;
       color: #fff;
       border: none;
       padding: 7px 14px;
@@ -799,7 +799,7 @@ export interface BatchQueueItem {
       transition: background 0.15s;
     }
     .btn-goto-library:hover {
-      background: #1d4ed8;
+      background: #0E5A6B;
     }
 
     /* Formulario no-pdf */
@@ -818,7 +818,7 @@ export interface BatchQueueItem {
       border: 1px solid #cbd5e1;
       border-radius: 8px;
       font-size: 14px;
-      color: #0f172a;
+      color: #17262E;
     }
     .preview-box img {
       max-width: 100%;
@@ -828,7 +828,7 @@ export interface BatchQueueItem {
       display: block;
     }
     .voice-recorder-box {
-      background: #f8fafc;
+      background: #F3F6F5;
       border: 1px solid #e2e8f0;
       border-radius: 10px;
       padding: 20px;
@@ -872,7 +872,7 @@ export interface BatchQueueItem {
     }
     .whisper-hint {
       font-size: 12px;
-      color: #64748b;
+      color: #55666D;
       margin: 0;
       text-align: center;
     }
@@ -881,7 +881,7 @@ export interface BatchQueueItem {
       justify-content: flex-end;
     }
     .btn-submit {
-      background: #1e3a8a;
+      background: #0A4756;
       color: #fff;
       border: none;
       padding: 11px 22px;
@@ -890,7 +890,7 @@ export interface BatchQueueItem {
       cursor: pointer;
     }
     .btn-submit:hover:not(:disabled) {
-      background: #1d4ed8;
+      background: #0E5A6B;
     }
     .btn-submit:disabled {
       opacity: 0.55;
@@ -900,7 +900,7 @@ export interface BatchQueueItem {
     /* Recursos Recientes Grid */
     .resources-list-section h4 {
       margin: 0 0 16px 0;
-      color: #0f172a;
+      color: #17262E;
       font-size: 17px;
       font-weight: 700;
     }
@@ -932,8 +932,8 @@ export interface BatchQueueItem {
       text-transform: uppercase;
     }
     .card-top .badge.pdf {
-      background: #eff6ff;
-      color: #1e40af;
+      background: #EBF3F4;
+      color: #0E5A6B;
     }
     .card-top .badge.image {
       background: #ecfdf5;
@@ -945,21 +945,21 @@ export interface BatchQueueItem {
     }
     .size-text {
       font-size: 11px;
-      color: #64748b;
+      color: #55666D;
     }
     .resource-card h5 {
       margin: 0;
       font-size: 14px;
-      color: #0f172a;
+      color: #17262E;
       font-weight: 600;
       line-height: 1.35;
     }
     .card-meta {
       font-size: 12px;
-      color: #64748b;
+      color: #55666D;
     }
     .transcript-preview {
-      background: #f8fafc;
+      background: #F3F6F5;
       padding: 8px 10px;
       border-radius: 6px;
       font-size: 11px;
@@ -976,13 +976,13 @@ export interface BatchQueueItem {
     }
     .btn-download {
       font-size: 12px;
-      color: #1e3a8a;
+      color: #0A4756;
       text-decoration: none;
       font-weight: 600;
       padding: 4px 8px;
       border-radius: 4px;
       border: 1px solid #cbd5e1;
-      background: #f8fafc;
+      background: #F3F6F5;
     }
     .btn-download:hover {
       background: #e2e8f0;
@@ -993,7 +993,7 @@ export interface BatchQueueItem {
       text-align: center;
       background: #ffffff;
       border-radius: 8px;
-      color: #64748b;
+      color: #55666D;
       font-size: 14px;
       border: 1px dashed #cbd5e1;
     }
@@ -1003,7 +1003,7 @@ export interface BatchQueueItem {
       display: inline-block;
       width: 10px;
       height: 10px;
-      border: 2px solid #1e40af;
+      border: 2px solid #0E5A6B;
       border-top-color: transparent;
       border-radius: 50%;
       animation: spin 0.8s linear infinite;

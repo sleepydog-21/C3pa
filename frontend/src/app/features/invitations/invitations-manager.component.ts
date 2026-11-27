@@ -13,7 +13,7 @@ import { InvitationDTO, InvitationCreateRequest } from '../../core/models/scient
       <!-- Header de Gestión -->
       <div class="header-banner">
         <div class="header-left">
-          <div class="header-icon">✉️</div>
+          <div class="header-icon"></div>
           <div>
             <h2>Acceso Restringido & Gestión de Invitaciones</h2>
             <p>Control de incorporación para los 30–80 investigadores e instituciones del consorcio C3.</p>
@@ -63,10 +63,10 @@ import { InvitationDTO, InvitationCreateRequest } from '../../core/models/scient
               <div class="form-group flex-1">
                 <label>Rol en el Consorcio</label>
                 <select [(ngModel)]="newInvite.role" name="role" class="dark-input">
-                  <option value="RESEARCHER">🔬 Investigador / Fellow</option>
-                  <option value="LEADER">👑 Líder de Línea / PI</option>
-                  <option value="GUEST">🎓 Asesor Externo / Huésped</option>
-                  <option value="ADMIN">🛡️ Coordinación General</option>
+                  <option value="RESEARCHER">Investigador / Fellow</option>
+                  <option value="LEADER">Líder de Línea / PI</option>
+                  <option value="GUEST">Asesor Externo / Huésped</option>
+                  <option value="ADMIN">Coordinación General</option>
                 </select>
               </div>
 
@@ -96,15 +96,15 @@ import { InvitationDTO, InvitationCreateRequest } from '../../core/models/scient
             <div class="form-group">
               <label>Línea Temática / Espacio Inicial</label>
               <select [(ngModel)]="newInvite.target_space_id" name="target_space_id" class="dark-input">
-                <option value="space-biomed">🧬 Biomedicina y Oncología Molecular</option>
-                <option value="space-nanotech">🔬 Nanotecnología y Nuevos Materiales</option>
-                <option value="space-genomics">💻 Genómica Computacional y Bioinformática</option>
-                <option value="space-general">🏛️ Consorcio General (Transversal)</option>
+                <option value="space-biomed">Biomedicina y Oncología Molecular</option>
+                <option value="space-nanotech">Nanotecnología y Nuevos Materiales</option>
+                <option value="space-genomics">Genómica Computacional y Bioinformática</option>
+                <option value="space-general">Consorcio General (Transversal)</option>
               </select>
             </div>
 
             <button type="submit" [disabled]="isSubmitting || !newInvite.email || !newInvite.institution_name" class="btn-create">
-              <span *ngIf="!isSubmitting">⚡ Generar Enlace Único de Invitación</span>
+              <span *ngIf="!isSubmitting">Generar Enlace Único de Invitación</span>
               <span *ngIf="isSubmitting">Generando token seguro...</span>
             </button>
           </form>
@@ -112,7 +112,7 @@ import { InvitationDTO, InvitationCreateRequest } from '../../core/models/scient
           <!-- Banner de Última Invitación Generada -->
           <div *ngIf="lastGeneratedInvite" class="token-alert-box">
             <div class="alert-header">
-              <span class="icon">✨</span>
+              <span class="icon"></span>
               <strong>¡Invitación Creada con Éxito!</strong>
             </div>
             <p class="token-text">
@@ -121,12 +121,12 @@ import { InvitationDTO, InvitationCreateRequest } from '../../core/models/scient
             <div class="token-input-copy">
               <input readonly [value]="lastGeneratedInvite.invite_url" class="copy-field" />
               <button (click)="copyToClipboard(lastGeneratedInvite.invite_url)" class="btn-copy">
-                {{ copied ? '✓ Copiado' : '📋 Copiar' }}
+                {{ copied ? '✓ Copiado' : 'Copiar' }}
               </button>
             </div>
             <div class="token-actions">
               <button (click)="simulateRegistration(lastGeneratedInvite.token)" class="btn-simulate">
-                🚀 Abrir Pantalla de Registro con este Token
+                Abrir Pantalla de Registro con este Token
               </button>
             </div>
           </div>
@@ -152,7 +152,7 @@ import { InvitationDTO, InvitationCreateRequest } from '../../core/models/scient
               (click)="filterStatus = 'PENDING'"
               class="filter-tag pending"
             >
-              🟢 Activas ({{ pendingCount() }})
+              Activas ({{ pendingCount() }})
             </button>
             <button
               [class.active]="filterStatus === 'USED'"
@@ -166,7 +166,7 @@ import { InvitationDTO, InvitationCreateRequest } from '../../core/models/scient
               (click)="filterStatus = 'EXPIRED'"
               class="filter-tag expired"
             >
-              🔴 Expiradas ({{ expiredCount() }})
+              Expiradas ({{ expiredCount() }})
             </button>
           </div>
 
@@ -199,9 +199,9 @@ import { InvitationDTO, InvitationCreateRequest } from '../../core/models/scient
                   </td>
                   <td>
                     <span class="status-badge" [ngClass]="inv.status.toLowerCase()">
-                      <span *ngIf="inv.status === 'PENDING'">🟢 Pendiente</span>
+                      <span *ngIf="inv.status === 'PENDING'">Pendiente</span>
                       <span *ngIf="inv.status === 'USED'">✓ Registrado</span>
-                      <span *ngIf="inv.status === 'EXPIRED'">🔴 Expirada</span>
+                      <span *ngIf="inv.status === 'EXPIRED'">Expirada</span>
                     </span>
                   </td>
                   <td class="date-cell">
@@ -216,7 +216,7 @@ import { InvitationDTO, InvitationCreateRequest } from '../../core/models/scient
                         class="btn-icon"
                         title="Copiar enlace de invitación"
                       >
-                        📋
+                        
                       </button>
                       <button
                         *ngIf="inv.status === 'PENDING'"
@@ -224,7 +224,7 @@ import { InvitationDTO, InvitationCreateRequest } from '../../core/models/scient
                         class="btn-icon register-icon"
                         title="Completar registro con esta clave"
                       >
-                        ✍️
+                        
                       </button>
                       <span *ngIf="inv.status === 'USED'" class="check-done">Cuenta Activa</span>
                     </div>
@@ -242,7 +242,7 @@ import { InvitationDTO, InvitationCreateRequest } from '../../core/models/scient
       display: flex;
       flex-direction: column;
       gap: 20px;
-      color: #0f172a;
+      color: #17262E;
     }
 
     .header-banner {
@@ -264,27 +264,27 @@ import { InvitationDTO, InvitationCreateRequest } from '../../core/models/scient
 
     .header-icon {
       font-size: 28px;
-      background: #eff6ff;
+      background: #EBF3F4;
       width: 52px;
       height: 52px;
       border-radius: 10px;
       display: flex;
       align-items: center;
       justify-content: center;
-      border: 1px solid #bfdbfe;
+      border: 1px solid #BCD6DB;
     }
 
     .header-banner h2 {
       margin: 0;
       font-size: 1.35rem;
       font-weight: 700;
-      color: #0f172a;
+      color: #17262E;
     }
 
     .header-banner p {
       margin: 4px 0 0;
       font-size: 0.88rem;
-      color: #64748b;
+      color: #55666D;
     }
 
     .stats-badge-row {
@@ -293,7 +293,7 @@ import { InvitationDTO, InvitationCreateRequest } from '../../core/models/scient
     }
 
     .stat-pill {
-      background: #f8fafc;
+      background: #F3F6F5;
       border: 1px solid #cbd5e1;
       padding: 8px 14px;
       border-radius: 8px;
@@ -304,12 +304,12 @@ import { InvitationDTO, InvitationCreateRequest } from '../../core/models/scient
     }
 
     .stat-pill .label {
-      color: #64748b;
+      color: #55666D;
     }
 
     .stat-pill .val {
       font-weight: 700;
-      color: #0f172a;
+      color: #17262E;
     }
 
     .stat-pill.active .val {
@@ -317,7 +317,7 @@ import { InvitationDTO, InvitationCreateRequest } from '../../core/models/scient
     }
 
     .stat-pill.used .val {
-      color: #1e40af;
+      color: #0E5A6B;
     }
 
     .grid-layout {
@@ -348,7 +348,7 @@ import { InvitationDTO, InvitationCreateRequest } from '../../core/models/scient
     }
 
     .step-num {
-      background: #1e40af;
+      background: #0E5A6B;
       color: #fff;
       font-size: 0.8rem;
       font-weight: 700;
@@ -364,11 +364,11 @@ import { InvitationDTO, InvitationCreateRequest } from '../../core/models/scient
       margin: 0;
       font-size: 1.15rem;
       font-weight: 600;
-      color: #0f172a;
+      color: #17262E;
     }
 
     .card-desc {
-      color: #64748b;
+      color: #55666D;
       font-size: 0.84rem;
       line-height: 1.4;
       margin-top: 4px;
@@ -379,7 +379,7 @@ import { InvitationDTO, InvitationCreateRequest } from '../../core/models/scient
       background: #f1f5f9;
       padding: 2px 6px;
       border-radius: 4px;
-      color: #1e40af;
+      color: #0E5A6B;
       font-size: 0.8rem;
     }
 
@@ -411,9 +411,9 @@ import { InvitationDTO, InvitationCreateRequest } from '../../core/models/scient
     }
 
     .dark-input {
-      background: #f8fafc;
+      background: #F3F6F5;
       border: 1px solid #cbd5e1;
-      color: #0f172a;
+      color: #17262E;
       padding: 10px 14px;
       border-radius: 8px;
       font-size: 0.88rem;
@@ -422,12 +422,12 @@ import { InvitationDTO, InvitationCreateRequest } from '../../core/models/scient
 
     .dark-input:focus {
       outline: none;
-      border-color: #1e40af;
+      border-color: #0E5A6B;
       background: #ffffff;
     }
 
     .btn-create {
-      background: #1e40af;
+      background: #0E5A6B;
       color: #ffffff;
       border: none;
       padding: 12px 18px;
@@ -444,7 +444,7 @@ import { InvitationDTO, InvitationCreateRequest } from '../../core/models/scient
     }
 
     .btn-create:hover:not(:disabled) {
-      background: #1d4ed8;
+      background: #0E5A6B;
     }
 
     .btn-create:disabled {
@@ -484,7 +484,7 @@ import { InvitationDTO, InvitationCreateRequest } from '../../core/models/scient
       flex: 1;
       background: #ffffff;
       border: 1px solid #cbd5e1;
-      color: #1e40af;
+      color: #0E5A6B;
       font-family: monospace;
       font-size: 0.8rem;
       padding: 8px 10px;
@@ -512,7 +512,7 @@ import { InvitationDTO, InvitationCreateRequest } from '../../core/models/scient
 
     .btn-simulate {
       width: 100%;
-      background: #f8fafc;
+      background: #F3F6F5;
       border: 1px solid #cbd5e1;
       color: #334155;
       padding: 8px 12px;
@@ -524,8 +524,8 @@ import { InvitationDTO, InvitationCreateRequest } from '../../core/models/scient
     }
 
     .btn-simulate:hover {
-      background: #eff6ff;
-      color: #1e40af;
+      background: #EBF3F4;
+      color: #0E5A6B;
       border-color: #93c5fd;
     }
 
@@ -536,9 +536,9 @@ import { InvitationDTO, InvitationCreateRequest } from '../../core/models/scient
     }
 
     .filter-tag {
-      background: #f8fafc;
+      background: #F3F6F5;
       border: 1px solid #cbd5e1;
-      color: #64748b;
+      color: #55666D;
       padding: 6px 12px;
       border-radius: 20px;
       font-size: 0.8rem;
@@ -547,14 +547,14 @@ import { InvitationDTO, InvitationCreateRequest } from '../../core/models/scient
     }
 
     .filter-tag:hover {
-      border-color: #1e40af;
-      color: #1e40af;
-      background: #eff6ff;
+      border-color: #0E5A6B;
+      color: #0E5A6B;
+      background: #EBF3F4;
     }
 
     .filter-tag.active {
-      background: #1e40af;
-      border-color: #1e40af;
+      background: #0E5A6B;
+      border-color: #0E5A6B;
       color: #ffffff;
       font-weight: 600;
     }
@@ -572,7 +572,7 @@ import { InvitationDTO, InvitationCreateRequest } from '../../core/models/scient
     .invitations-table th {
       text-align: left;
       padding: 10px 12px;
-      color: #64748b;
+      color: #55666D;
       font-weight: 600;
       border-bottom: 1px solid #e2e8f0;
       font-size: 0.78rem;
@@ -589,17 +589,17 @@ import { InvitationDTO, InvitationCreateRequest } from '../../core/models/scient
 
     .user-cell .email-text {
       font-weight: 600;
-      color: #0f172a;
+      color: #17262E;
     }
 
     .user-cell .token-sub {
       font-size: 0.75rem;
-      color: #64748b;
+      color: #55666D;
       margin-top: 2px;
     }
 
     .user-cell .token-sub code {
-      color: #1e40af;
+      color: #0E5A6B;
     }
 
     .inst-text {
@@ -610,8 +610,8 @@ import { InvitationDTO, InvitationCreateRequest } from '../../core/models/scient
     .space-badge {
       display: inline-block;
       font-size: 0.74rem;
-      background: #eff6ff;
-      color: #1e40af;
+      background: #EBF3F4;
+      color: #0E5A6B;
       padding: 2px 6px;
       border-radius: 4px;
       margin-top: 4px;
@@ -631,7 +631,7 @@ import { InvitationDTO, InvitationCreateRequest } from '../../core/models/scient
     }
 
     .role-badge.leader {
-      background: #fef3c7;
+      background: #F7EBC8;
       color: #92400e;
     }
 
@@ -658,8 +658,8 @@ import { InvitationDTO, InvitationCreateRequest } from '../../core/models/scient
     }
 
     .status-badge.used {
-      background: #eff6ff;
-      color: #1e40af;
+      background: #EBF3F4;
+      color: #0E5A6B;
     }
 
     .status-badge.expired {
@@ -673,7 +673,7 @@ import { InvitationDTO, InvitationCreateRequest } from '../../core/models/scient
     }
 
     .muted-text {
-      color: #64748b;
+      color: #55666D;
       display: block;
       font-size: 0.72rem;
     }
@@ -685,7 +685,7 @@ import { InvitationDTO, InvitationCreateRequest } from '../../core/models/scient
     }
 
     .btn-icon {
-      background: #f8fafc;
+      background: #F3F6F5;
       border: 1px solid #cbd5e1;
       color: #334155;
       border-radius: 6px;
@@ -696,19 +696,19 @@ import { InvitationDTO, InvitationCreateRequest } from '../../core/models/scient
     }
 
     .btn-icon:hover {
-      background: #eff6ff;
-      color: #1e40af;
+      background: #EBF3F4;
+      color: #0E5A6B;
       border-color: #93c5fd;
     }
 
     .register-icon:hover {
-      background: #1e40af;
+      background: #0E5A6B;
       color: #ffffff;
-      border-color: #1e40af;
+      border-color: #0E5A6B;
     }
 
     .check-done {
-      color: #64748b;
+      color: #55666D;
       font-size: 0.76rem;
     }
   `]

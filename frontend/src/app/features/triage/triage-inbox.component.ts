@@ -13,7 +13,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
       <!-- Encabezado Institucional del Centro de Triage -->
       <header class="triage-header">
         <div class="header-main">
-          <div class="header-icon-badge">🎯</div>
+          <div class="header-icon-badge"></div>
           <div>
             <h2>Centro de Triage y Resolución Colegiada</h2>
             <p>Revisa y resuelve una a una las menciones donde se te etiquetó, dudas sobre tus artículos y consultas metodológicas del consorcio.</p>
@@ -45,14 +45,14 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
             [class.active]="viewMode() === 'focus'"
             (click)="viewMode.set('focus')"
           >
-            🎯 Modo Enfoque 1 a 1
+            Modo Enfoque 1 a 1
           </button>
           <button
             class="btn-mode"
             [class.active]="viewMode() === 'list'"
             (click)="viewMode.set('list')"
           >
-            📋 Vista de Bandeja ({{ items().length }})
+            Vista de Bandeja ({{ items().length }})
           </button>
         </div>
 
@@ -62,7 +62,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
             [class.active]="filterStatus() === 'pending'"
             (click)="setFilterStatus('pending')"
           >
-            ⏳ Por Resolver
+            Por Resolver
           </button>
           <button
             class="btn-filter"
@@ -92,10 +92,10 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
               <div class="step-indicator">
                 <span class="step-badge">Elemento {{ currentIndex() + 1 }} de {{ items().length }}</span>
                 <span class="item-priority-badge" [ngClass]="item.priority">
-                  {{ item.priority === 'urgent' ? '🔴 Urgente' : (item.priority === 'high' ? '🟠 Alta Prioridad' : '🔵 Consulta Técnica') }}
+                  {{ item.priority === 'urgent' ? 'Urgente' : (item.priority === 'high' ? 'Alta Prioridad' : 'Consulta Técnica') }}
                 </span>
                 <span class="item-source-badge" [ngClass]="item.source_type.toLowerCase()">
-                  {{ item.source_type === 'PDF' ? '📑 Artículo PDF' : (item.source_type === 'IMAGE' ? '🔬 Micrografía SEM' : '💬 Debate Foro') }}
+                  {{ item.source_type === 'PDF' ? 'Artículo PDF' : (item.source_type === 'IMAGE' ? 'Micrografía SEM' : 'Debate Foro') }}
                 </span>
               </div>
 
@@ -130,14 +130,14 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
                 </div>
 
                 <button class="btn-deep-link" (click)="openDeepLink(item)">
-                  🔗 Abrir en {{ item.source_type === 'PDF' ? 'Visor PDF' : (item.source_type === 'IMAGE' ? 'Visor de Imagen' : 'Foro') }} ↗
+                  Abrir en {{ item.source_type === 'PDF' ? 'Visor PDF' : (item.source_type === 'IMAGE' ? 'Visor de Imagen' : 'Foro') }} ↗
                 </button>
               </div>
 
               <!-- Contexto / Fragmento citado -->
               @if (item.snippet_quoted) {
                 <div class="snippet-callout">
-                  <span class="snippet-label">📌 Fragmento o Detalle Citado:</span>
+                  <span class="snippet-label">Fragmento o Detalle Citado:</span>
                   <blockquote class="snippet-text">"{{ item.snippet_quoted }}"</blockquote>
                 </div>
               }
@@ -202,7 +202,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
               @if (!item.is_resolved) {
                 <div class="action-resolution-box">
                   <div class="action-header">
-                    <h4>💬 Tu Aclaración o Respuesta Técnica</h4>
+                    <h4>Tu Aclaración o Respuesta Técnica</h4>
                     <app-voice-input-btn
                       [tooltip]="'Dictar respuesta o acuerdo con Whisper'"
                       (textTranscribed)="onVoiceReply($event)"
@@ -221,7 +221,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
                       (click)="sendReplyOnly(item)"
                       [disabled]="!replyText.trim() || isProcessing"
                     >
-                      💬 Responder sin Cerrar
+                      Responder sin Cerrar
                     </button>
 
                     <button
@@ -239,7 +239,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
         } @else {
           <!-- Estado Inbox Zero (Todo Resuelto) -->
           <div class="inbox-zero-card">
-            <div class="zero-icon">🎉</div>
+            <div class="zero-icon"></div>
             <h3>¡Todo al Día en tu Buzón Científico!</h3>
             <p>No tienes menciones ni dudas pendientes por resolver en tus artículos o líneas temáticas.</p>
             <button class="btn-view-resolved" (click)="setFilterStatus('resolved')">
@@ -262,7 +262,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
             >
               <div class="list-card-left">
                 <span class="source-icon">
-                  {{ item.source_type === 'PDF' ? '📑' : (item.source_type === 'IMAGE' ? '🔬' : '💬') }}
+                  {{ item.source_type === 'PDF' ? '' : (item.source_type === 'IMAGE' ? '' : '') }}
                 </span>
                 <div class="list-card-details">
                   <div class="list-badges">
@@ -275,7 +275,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
                   <div class="list-meta">
                     <span>De: <strong>{{ item.author_name }}</strong></span>
                     <span>{{ item.created_at | date:'shortDate' }}</span>
-                    <span>💬 {{ item.comments.length }} comentarios</span>
+                    <span>{{ item.comments.length }} comentarios</span>
                     @if (item.is_resolved) {
                       <span class="badge-resolved-pill">✓ Resuelto</span>
                     }
@@ -306,12 +306,12 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
       flex-direction: column;
       gap: 18px;
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      color: #0f172a;
+      color: #17262E;
     }
 
     /* Cabecera Principal */
     .triage-header {
-      background: linear-gradient(135deg, #091224 0%, #0f172a 100%);
+      background: linear-gradient(135deg, #091224 0%, #17262E 100%);
       color: #ffffff;
       border-radius: 14px;
       padding: 24px 28px;
@@ -321,7 +321,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
       align-items: center;
       gap: 16px;
       box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
-      border: 1px solid #1e3a8a;
+      border: 1px solid #0A4756;
     }
     .header-main {
       display: flex;
@@ -343,7 +343,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
       margin: 0 0 6px 0;
       font-size: 20px;
       font-weight: 700;
-      color: #f8fafc;
+      color: #F3F6F5;
     }
     .header-main p {
       margin: 0;
@@ -366,7 +366,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
       min-width: 80px;
     }
     .stat-pill.pending {
-      border-color: #f59e0b;
+      border-color: #D9A21B;
       background: rgba(245, 158, 11, 0.12);
     }
     .stat-pill.mentions {
@@ -381,7 +381,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
       display: block;
       font-size: 18px;
       font-weight: 800;
-      color: #f8fafc;
+      color: #F3F6F5;
     }
     .stat-pill.pending .stat-num { color: #fbbf24; }
     .stat-pill.mentions .stat-num { color: #38bdf8; }
@@ -419,13 +419,13 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
       transition: all 0.2s;
     }
     .btn-mode.active {
-      background: #0f172a;
-      border-color: #0f172a;
+      background: #17262E;
+      border-color: #17262E;
       color: #ffffff;
     }
     .btn-filter.active {
-      background: #1e3a8a;
-      border-color: #1e3a8a;
+      background: #0A4756;
+      border-color: #0A4756;
       color: #ffffff;
     }
 
@@ -451,7 +451,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
       flex-wrap: wrap;
     }
     .step-badge {
-      background: #0f172a;
+      background: #17262E;
       color: #ffffff;
       padding: 3px 10px;
       border-radius: 6px;
@@ -527,19 +527,19 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
     }
     .source-tag {
       font-size: 12px;
-      color: #64748b;
+      color: #55666D;
       font-weight: 500;
     }
     .focus-title {
       margin: 4px 0 0 0;
       font-size: 18px;
       font-weight: 700;
-      color: #0f172a;
+      color: #17262E;
     }
     .btn-deep-link {
-      background: #f8fafc;
+      background: #F3F6F5;
       border: 1px solid #cbd5e1;
-      color: #1e40af;
+      color: #0E5A6B;
       padding: 6px 12px;
       border-radius: 6px;
       font-size: 12px;
@@ -555,7 +555,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
 
     /* Cita / Snippet */
     .snippet-callout {
-      background: #f8fafc;
+      background: #F3F6F5;
       border-left: 4px solid #3b82f6;
       border-radius: 0 8px 8px 0;
       padding: 12px 16px;
@@ -563,7 +563,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
     .snippet-label {
       display: block;
       font-size: 11px;
-      color: #1e40af;
+      color: #0E5A6B;
       font-weight: 700;
       margin-bottom: 4px;
     }
@@ -600,7 +600,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
     .author-inst {
       display: block;
       font-size: 11px;
-      color: #64748b;
+      color: #55666D;
     }
     .mentions-tag-list {
       margin-left: auto;
@@ -619,12 +619,12 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
       margin: 0;
       font-size: 14px;
       line-height: 1.5;
-      color: #0f172a;
+      color: #17262E;
     }
 
     /* Discusión Previa */
     .prior-discussion-box {
-      background: #f8fafc;
+      background: #F3F6F5;
       border: 1px solid #e2e8f0;
       border-radius: 8px;
       padding: 12px 16px;
@@ -651,7 +651,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
       display: flex;
       justify-content: space-between;
       font-size: 11px;
-      color: #64748b;
+      color: #55666D;
       margin-bottom: 2px;
     }
     .prior-comment-item p {
@@ -696,7 +696,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
 
     /* Caja de Acción y Resolución */
     .action-resolution-box {
-      background: #f8fafc;
+      background: #F3F6F5;
       border: 2px solid #e2e8f0;
       border-radius: 10px;
       padding: 16px;
@@ -713,7 +713,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
       margin: 0;
       font-size: 14px;
       font-weight: 700;
-      color: #0f172a;
+      color: #17262E;
     }
     .action-resolution-box textarea {
       width: 100%;
@@ -727,7 +727,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
       outline: none;
     }
     .action-resolution-box textarea:focus {
-      border-color: #2563eb;
+      border-color: #0E5A6B;
       box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
     }
     .action-buttons-bar {
@@ -788,17 +788,17 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
     .inbox-zero-card h3 {
       margin: 0;
       font-size: 20px;
-      color: #0f172a;
+      color: #17262E;
     }
     .inbox-zero-card p {
       margin: 0;
       font-size: 14px;
-      color: #64748b;
+      color: #55666D;
       max-width: 440px;
     }
     .btn-view-resolved {
       margin-top: 10px;
-      background: #0f172a;
+      background: #17262E;
       color: #ffffff;
       border: none;
       padding: 9px 18px;
@@ -831,7 +831,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
     }
     .triage-list-card.is-resolved {
       opacity: 0.75;
-      background: #f8fafc;
+      background: #F3F6F5;
     }
     .list-card-left {
       display: flex;
@@ -854,18 +854,18 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
     }
     .source-title-mini {
       font-size: 11px;
-      color: #64748b;
+      color: #55666D;
       font-weight: 600;
     }
     .list-note {
       font-size: 14px;
-      color: #0f172a;
+      color: #17262E;
     }
     .list-meta {
       display: flex;
       gap: 12px;
       font-size: 11px;
-      color: #64748b;
+      color: #55666D;
       margin-top: 4px;
     }
     .badge-resolved-pill {
@@ -878,7 +878,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
     .btn-select-item {
       background: #f1f5f9;
       border: 1px solid #cbd5e1;
-      color: #1e3a8a;
+      color: #0A4756;
       padding: 7px 14px;
       border-radius: 6px;
       font-size: 12px;
@@ -891,7 +891,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
     .empty-list-notice {
       text-align: center;
       padding: 40px;
-      color: #64748b;
+      color: #55666D;
       background: #ffffff;
       border: 1px dashed #cbd5e1;
       border-radius: 10px;

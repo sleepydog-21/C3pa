@@ -13,6 +13,11 @@ export interface ConsortiumMetrics {
   active_researchers: number;
   rag_indexed_chunks: number;
   resolved_annotations_percent: number;
+  network_factors?: number;
+  network_relations?: number;
+  network_articles?: number;
+  questionnaire_responses?: number;
+  network_questions_logged?: number;
 }
 type intNumber = number;
 
@@ -46,59 +51,64 @@ export interface AnalyticsOverview {
 })
 export class AnalyticsService {
   private http = inject(HttpClient);
-  private apiUrl = '/api/v1/analytics/overview';
+  private apiUrl = 'api/v1/analytics/overview';
 
   getOverview(): Observable<AnalyticsOverview> {
     return this.http.get<AnalyticsOverview>(this.apiUrl).pipe(
       catchError(() => of({
         kpis: {
-          total_papers: 12,
-          total_discussions: 28,
-          total_decisions: 9,
-          total_tasks_completed: 14,
-          total_tasks_in_progress: 7,
-          tasks_completion_rate: 66.7,
-          active_researchers: 18,
-          rag_indexed_chunks: 148,
-          resolved_annotations_percent: 78.5
+          total_papers: 249,
+          total_discussions: 24,
+          total_decisions: 6,
+          total_tasks_completed: 11,
+          total_tasks_in_progress: 6,
+          tasks_completion_rate: 64.7,
+          active_researchers: 38,
+          rag_indexed_chunks: 340,
+          resolved_annotations_percent: 81.0,
+          network_factors: 125,
+          network_relations: 318,
+          network_articles: 249,
+          questionnaire_responses: 0,
+          network_questions_logged: 0
         },
         lines_progress: [
           {
-            id: 'space-linea1',
-            name: 'Línea 1: Nanocelulosa y Síntesis',
-            leader: 'Dr. Carlos Méndez (UNAM)',
-            color: '#1e40af',
-            advances_count: 11,
-            papers_count: 5,
-            decisions_count: 4,
-            tasks_progress_percent: 75
-          },
-          {
-            id: 'space-linea2',
-            name: 'Línea 2: Biomateriales y Citotoxicidad',
-            leader: 'Dra. Sofía Hernández (UNAM)',
-            color: '#059669',
-            advances_count: 9,
-            papers_count: 4,
-            decisions_count: 3,
-            tasks_progress_percent: 62
-          },
-          {
-            id: 'space-linea3',
-            name: 'Línea 3: Liberación Controlada de Fármacos',
-            leader: 'Dr. Ricardo Valenzuela (UAM)',
-            color: '#d97706',
-            advances_count: 8,
-            papers_count: 3,
+            id: 'space-obesidad',
+            name: 'Obesidad (40 relaciones)',
+            leader: 'Grupo INSP',
+            color: '#D9A21B',
+            advances_count: 10,
+            papers_count: 150,
             decisions_count: 2,
-            tasks_progress_percent: 58
+            tasks_progress_percent: 72
+          },
+          {
+            id: 'space-diabetes-t2',
+            name: 'Diabetes tipo 2 (42 relaciones)',
+            leader: 'Grupo INCMNSZ',
+            color: '#0E5A6B',
+            advances_count: 9,
+            papers_count: 107,
+            decisions_count: 2,
+            tasks_progress_percent: 68
+          },
+          {
+            id: 'space-resistencia-insulina',
+            name: 'Resistencia a la insulina (21 rels)',
+            leader: 'Grupo INMEGEN',
+            color: '#2E7D6F',
+            advances_count: 6,
+            papers_count: 56,
+            decisions_count: 1,
+            tasks_progress_percent: 60
           }
         ],
         weekly_trend: [
-          { period: 'Semana 1', advances: 3, discussions: 5, papers_uploaded: 2, decisions_agreed: 1 },
-          { period: 'Semana 2', advances: 5, discussions: 8, papers_uploaded: 4, decisions_agreed: 2 },
-          { period: 'Semana 3', advances: 7, discussions: 12, papers_uploaded: 3, decisions_agreed: 3 },
-          { period: 'Semana 4 (Actual)', advances: 9, discussions: 16, papers_uploaded: 3, decisions_agreed: 3 }
+          { period: 'Oct · S3', advances: 4, discussions: 6, papers_uploaded: 35, decisions_agreed: 1 },
+          { period: 'Oct · S4', advances: 6, discussions: 9, papers_uploaded: 68, decisions_agreed: 2 },
+          { period: 'Nov · S1', advances: 8, discussions: 12, papers_uploaded: 84, decisions_agreed: 2 },
+          { period: 'Nov · Actual', advances: 10, discussions: 15, papers_uploaded: 62, decisions_agreed: 1 }
         ]
       }))
     );

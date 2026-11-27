@@ -13,7 +13,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
     <div class="rag-chat-card">
       <!-- Encabezado del Asistente -->
       <div class="chat-header">
-        <div class="assistant-avatar">🤖</div>
+        <div class="assistant-avatar"></div>
         <div class="assistant-info">
           <h3>Asistente Científico & Memoria Viva del Consorcio</h3>
           <span class="status-badge">RAG Híbrido: Bibliografía, Actividad de Laboratorios & Comentarios</span>
@@ -35,10 +35,16 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
             <!-- Fuentes y Enlaces Interactivos Directos (Deep Links) -->
             @if (msg.sources && msg.sources.length > 0) {
               <div class="sources-drawer">
-                <span class="sources-title">🔗 Evidencia, Enlaces Directos & Contexto del Proyecto:</span>
+                <span class="sources-title">Evidencia, Enlaces Directos & Contexto del Proyecto:</span>
                 <div class="sources-grid">
                   @for (source of msg.sources; track source.title) {
-                    <div class="source-card" [class.unresolved-card]="source.is_unresolved" [class.mention-card]="source.source_type === 'MENTION'">
+                    <div
+                      class="source-card"
+                      (click)="goToSource(source)"
+                      [class.unresolved-card]="source.is_unresolved"
+                      [class.mention-card]="source.source_type === 'MENTION'"
+                      title="Abrir evidencia directamente en la plataforma"
+                    >
                       <div class="source-header">
                         <span class="badge-type" [ngClass]="getSourceBadgeClass(source)">
                           {{ getSourceBadgeLabel(source) }}
@@ -51,7 +57,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
                       </div>
 
                       <div class="source-author-row" *ngIf="source.author">
-                        <span>👤 {{ source.author }}</span>
+                        <span>{{ source.author }}</span>
                         <span class="space-dot" *ngIf="source.space_name">• {{ source.space_name }}</span>
                       </div>
 
@@ -60,7 +66,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
                       </blockquote>
 
                       <button (click)="goToSource(source)" class="btn-deep-link">
-                        <span>{{ source.deep_link_label || '👉 Ver en la plataforma' }}</span>
+                        <span>{{ source.deep_link_label || 'Ver en la plataforma' }}</span>
                         <span class="arrow-icon">→</span>
                       </button>
                     </div>
@@ -83,19 +89,19 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
       <div class="suggestions-chips">
         <span class="chips-title">Consultas Rápidas:</span>
         <button (click)="askPrompt('¿Qué comentarios o dudas faltan resolver en los papers?')">
-          ⏳ ¿Qué comentarios faltan resolver?
+          ¿Qué comentarios faltan resolver?
         </button>
         <button (click)="askPrompt('¿En dónde me han etiquetado o mencionado recientemente?')">
-          🏷️ ¿Dónde me han etiquetado?
+          ¿Dónde me han etiquetado?
         </button>
         <button (click)="askPrompt('¿El laboratorio del Dr. Carlos Méndez qué ha hecho recientemente?')">
-          🔬 Actividad del Dr. Carlos Méndez
+          Actividad del Dr. Carlos Méndez
         </button>
         <button (click)="askPrompt('¿Qué acuerdos y decisiones formalizadas tenemos activas?')">
-          📌 Acuerdos y Decisiones
+          Acuerdos y Decisiones
         </button>
         <button (click)="askPrompt('¿Qué bibliografía y metodología tenemos sobre síntesis de nanocelulosa?')">
-          📚 Bibliografía de Nanocelulosa
+          Bibliografía de Nanocelulosa
         </button>
       </div>
 
@@ -127,7 +133,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
       margin: 0 auto;
       border-radius: 12px;
       background: #ffffff;
-      color: #0f172a;
+      color: #17262E;
       border: 1px solid #e2e8f0;
       overflow: hidden;
       box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
@@ -144,26 +150,26 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
 
     .assistant-avatar {
       font-size: 24px;
-      background: #eff6ff;
+      background: #EBF3F4;
       width: 44px;
       height: 44px;
       border-radius: 8px;
       display: flex;
       align-items: center;
       justify-content: center;
-      border: 1px solid #bfdbfe;
+      border: 1px solid #BCD6DB;
     }
 
     .assistant-info h3 {
       margin: 0;
       font-size: 1.05rem;
       font-weight: 700;
-      color: #0f172a;
+      color: #17262E;
     }
 
     .status-badge {
       font-size: 0.76rem;
-      color: #1e40af;
+      color: #0E5A6B;
       font-weight: 500;
     }
 
@@ -174,7 +180,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
       display: flex;
       flex-direction: column;
       gap: 16px;
-      background: #f8fafc;
+      background: #F3F6F5;
     }
 
     .message-bubble {
@@ -187,8 +193,8 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
 
     .message-bubble.user {
       align-self: flex-end;
-      background: #1e3a8a;
-      border: 1px solid #1e40af;
+      background: #0A4756;
+      border: 1px solid #0E5A6B;
       color: #ffffff;
     }
 
@@ -206,7 +212,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
       justify-content: space-between;
       gap: 12px;
       font-size: 0.72rem;
-      color: #64748b;
+      color: #55666D;
       margin-bottom: 6px;
     }
 
@@ -227,7 +233,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
     .sources-title {
       font-size: 0.8rem;
       font-weight: 700;
-      color: #1e40af;
+      color: #0E5A6B;
       display: block;
       margin-bottom: 10px;
     }
@@ -239,19 +245,21 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
     }
 
     .source-card {
-      background: #f8fafc;
+      background: #F3F6F5;
       border: 1px solid #e2e8f0;
       border-radius: 8px;
       padding: 12px;
       display: flex;
       flex-direction: column;
       gap: 6px;
-      transition: border-color 0.15s, box-shadow 0.15s;
+      cursor: pointer;
+      transition: all 0.15s ease-in-out;
     }
 
     .source-card:hover {
-      border-color: #93c5fd;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+      border-color: #3b82f6;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.12);
+      transform: translateY(-2px);
     }
 
     .source-card.unresolved-card {
@@ -280,7 +288,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
     }
 
     .badge-type.badge-unresolved {
-      background: #fef3c7;
+      background: #F7EBC8;
       color: #92400e;
     }
 
@@ -295,8 +303,8 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
     }
 
     .badge-type.badge-pdf {
-      background: #dbeafe;
-      color: #1e40af;
+      background: #DCEAEC;
+      color: #0E5A6B;
     }
 
     .badge-type.badge-decision {
@@ -306,12 +314,12 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
 
     .source-date {
       font-size: 0.7rem;
-      color: #64748b;
+      color: #55666D;
     }
 
     .source-title-row strong {
       font-size: 0.84rem;
-      color: #0f172a;
+      color: #17262E;
       line-height: 1.3;
     }
 
@@ -337,7 +345,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
     .btn-deep-link {
       background: #ffffff;
       border: 1px solid #cbd5e1;
-      color: #1e40af;
+      color: #0E5A6B;
       padding: 6px 12px;
       border-radius: 6px;
       font-size: 0.78rem;
@@ -350,8 +358,8 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
     }
 
     .btn-deep-link:hover {
-      background: #eff6ff;
-      color: #1d4ed8;
+      background: #EBF3F4;
+      color: #0E5A6B;
       border-color: #93c5fd;
     }
 
@@ -363,7 +371,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
       display: flex;
       align-items: center;
       gap: 12px;
-      color: #64748b;
+      color: #55666D;
       font-size: 0.84rem;
     }
 
@@ -371,7 +379,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
       width: 18px;
       height: 18px;
       border: 2px solid #cbd5e1;
-      border-top-color: #1e40af;
+      border-top-color: #0E5A6B;
       border-radius: 50%;
       animation: spin 0.8s linear infinite;
     }
@@ -393,12 +401,12 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
 
     .chips-title {
       font-size: 0.74rem;
-      color: #64748b;
+      color: #55666D;
       font-weight: 600;
     }
 
     .suggestions-chips button {
-      background: #f8fafc;
+      background: #F3F6F5;
       border: 1px solid #cbd5e1;
       color: #334155;
       padding: 5px 12px;
@@ -409,9 +417,9 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
     }
 
     .suggestions-chips button:hover {
-      border-color: #1e40af;
-      color: #1e40af;
-      background: #eff6ff;
+      border-color: #0E5A6B;
+      color: #0E5A6B;
+      background: #EBF3F4;
     }
 
     .chat-input-bar {
@@ -424,9 +432,9 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
 
     .chat-input-bar input {
       flex: 1;
-      background: #f8fafc;
+      background: #F3F6F5;
       border: 1px solid #cbd5e1;
-      color: #0f172a;
+      color: #17262E;
       padding: 10px 16px;
       border-radius: 8px;
       font-size: 0.88rem;
@@ -434,12 +442,12 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
 
     .chat-input-bar input:focus {
       outline: none;
-      border-color: #1e40af;
+      border-color: #0E5A6B;
       background: #ffffff;
     }
 
     .chat-input-bar button {
-      background: #1e40af;
+      background: #0E5A6B;
       color: #fff;
       border: none;
       padding: 10px 20px;
@@ -451,7 +459,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
     }
 
     .chat-input-bar button:hover:not(:disabled) {
-      background: #1d4ed8;
+      background: #0E5A6B;
     }
 
     .chat-input-bar button:disabled {
@@ -546,10 +554,10 @@ export class ChatAssistantComponent {
   }
 
   getSourceBadgeLabel(source: RAGSource): string {
-    if (source.is_unresolved) return '⏳ No Resuelto';
-    if (source.source_type === 'MENTION') return '🏷️ Mención Directa';
-    if (source.source_type === 'RESEARCHER_ACTIVITY') return '🔬 Actividad Lab';
-    if (source.source_type === 'DECISION') return '📌 Acuerdo';
-    return '📄 Paper / Doc';
+    if (source.is_unresolved) return 'No Resuelto';
+    if (source.source_type === 'MENTION') return 'Mención Directa';
+    if (source.source_type === 'RESEARCHER_ACTIVITY') return 'Actividad Lab';
+    if (source.source_type === 'DECISION') return 'Acuerdo';
+    return 'Paper / Doc';
   }
 }

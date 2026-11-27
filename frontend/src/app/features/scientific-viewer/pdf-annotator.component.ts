@@ -7,6 +7,7 @@ import { ResourceService } from '../../core/services/resource.service';
 import { ScientificAnnotation } from '../../core/models/scientific.models';
 import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.component';
 import { PdfCanvasViewerComponent } from '../../shared/components/pdf-canvas-viewer.component';
+import { MentionFieldComponent } from '../../shared/components/mention-field.component';
 
 export type AnnotationFilter = 'ALL' | 'PENDING' | 'RESOLVED';
 export type ViewerDisplayMode = 'STRUCTURED_FULL' | 'NATIVE_PDF';
@@ -39,7 +40,7 @@ export interface FullScientificPaper {
 @Component({
   selector: 'app-pdf-annotator',
   standalone: true,
-  imports: [CommonModule, FormsModule, VoiceInputBtnComponent, PdfCanvasViewerComponent],
+  imports: [CommonModule, FormsModule, VoiceInputBtnComponent, PdfCanvasViewerComponent, MentionFieldComponent],
   template: `
     <div class="pdf-annotator-container">
       <!-- 1. Barra Superior del Visor -->
@@ -65,7 +66,7 @@ export interface FullScientificPaper {
               (click)="viewerMode.set('NATIVE_PDF')"
               title="Visualizador del Documento PDF Original del Artículo"
             >
-              📑 PDF Original Completo
+              PDF Original Completo
             </button>
             <button
               class="mode-btn"
@@ -73,7 +74,7 @@ export interface FullScientificPaper {
               (click)="viewerMode.set('STRUCTURED_FULL')"
               title="Lectura estructurada en texto con anotaciones interactivas y resaltados"
             >
-              📖 Análisis Estructurado & Resumen
+              Análisis Estructurado & Resumen
             </button>
           </div>
 
@@ -83,7 +84,7 @@ export interface FullScientificPaper {
             class="btn-download-pdf"
             title="Descargar archivo PDF original a tu equipo"
           >
-            ⬇️ Descargar PDF
+            ⬇ Descargar PDF
           </a>
 
           <button
@@ -91,11 +92,11 @@ export interface FullScientificPaper {
             (click)="sidebarCollapsed.set(!sidebarCollapsed())"
             [title]="sidebarCollapsed() ? 'Mostrar panel lateral de discusiones' : 'Maximizar lectura del artículo (ocultar barra lateral)'"
           >
-            {{ sidebarCollapsed() ? '💬 Mostrar Discusión' : '↔ Expandir Artículo' }}
+            {{ sidebarCollapsed() ? 'Mostrar Discusión' : '↔ Expandir Artículo' }}
           </button>
 
           <button class="btn-back-library" (click)="onBackToLibrary()">
-            ⬅️ Biblioteca
+            ⬅ Biblioteca
           </button>
         </div>
       </div>
@@ -140,9 +141,9 @@ export interface FullScientificPaper {
               </div>
 
               <div class="zoom-controls">
-                <button (click)="changeZoom(-10)">🔍 -</button>
+                <button (click)="changeZoom(-10)"> -</button>
                 <span>{{ zoomLevel() }}%</span>
-                <button (click)="changeZoom(10)">🔍 +</button>
+                <button (click)="changeZoom(10)"> +</button>
               </div>
             </div>
           }
@@ -159,7 +160,7 @@ export interface FullScientificPaper {
               <div class="paper-header-block">
                 <div class="editorial-top-row">
                   <span class="journal-name">{{ activePaper().journal }}</span>
-                  <span class="open-access-pill">🔓 Acceso Abierto Colegiado C3pa</span>
+                  <span class="open-access-pill">Acceso Abierto Salud Metabólica</span>
                 </div>
                 <h1 class="sheet-title">{{ activePaper().title }}</h1>
                 <div class="sheet-authors">{{ activePaper().authors }}</div>
@@ -177,7 +178,7 @@ export interface FullScientificPaper {
               <!-- SECCIÓN: ABSTRACT EXTENSO -->
               <div class="sheet-section" id="sec-abstract">
                 <div class="section-title-badge">
-                  <span class="sec-num">★</span>
+                  <span class="sec-num"></span>
                   <h4>Abstract / Resumen Estructurado</h4>
                 </div>
                 <div class="abstract-box">
@@ -204,9 +205,9 @@ export interface FullScientificPaper {
                 </div>
 
                 <div class="methodology-note-banner">
-                  <span class="method-icon">🧪</span>
+                  <span class="method-icon"></span>
                   <div class="method-text">
-                    <strong>Protocolo Estandarizado por Consorcio C3pa:</strong> Los ensayos se desarrollaron con biorreactores de tanque agitado y cultivos en medio estandarizado HS, garantizando trazabilidad interinstitucional.
+                    <strong>Protocolo Estandarizado por Megaproyecto de Salud Metabólica:</strong> Los ensayos se desarrollaron con biorreactores de tanque agitado y cultivos en medio estandarizado HS, garantizando trazabilidad interinstitucional.
                   </div>
                 </div>
 
@@ -267,10 +268,10 @@ export interface FullScientificPaper {
                       [class.resolved]="isAnnotationResolved('ann-pdf-3')"
                       [class.active]="selectedAnnotation()?.id === 'ann-pdf-3'"
                       (click)="selectAnnotationById('ann-pdf-3')"
-                      title="📍 Fragmento citado en la consulta colegiada de Dr. Fernando Soto"
+                      title="Fragmento citado en la consulta colegiada de Dr. Fernando Soto"
                     >
                       La cristalinidad relativa se calculó en 78.4% mediante difracción de rayos X (XRD) utilizando la ecuación de Segal.
-                      <span class="badge-inline-mention">📌 Cita en Notificación</span>
+                      <span class="badge-inline-mention">Cita en Notificación</span>
                     </span>
                     Este valor representa un incremento del 6.2% comparado con celulosa vegetal procesada convencionalmente.
                   </p>
@@ -356,7 +357,7 @@ export interface FullScientificPaper {
                   [style.top.px]="floatingButtonY()"
                   (click)="openNewAnnotationPrompt()"
                 >
-                  💬 Anotar fragmento seleccionado
+                  Anotar fragmento seleccionado
                 </button>
               }
             </div>
@@ -377,13 +378,13 @@ export interface FullScientificPaper {
         <div class="annotations-sidebar">
           <div class="sidebar-header">
             <div class="sidebar-title-row">
-              <h4>💬 Discusiones y Acuerdos</h4>
+              <h4>Discusiones y Acuerdos</h4>
               <button
                 class="btn-sidebar-add-ann"
                 (click)="openSidebarNewAnnotation()"
                 title="Añadir nueva observación o duda al consorcio"
               >
-                ➕ Nueva Anotación
+                + Nueva Anotación
               </button>
             </div>
             <div class="filter-pills">
@@ -397,7 +398,7 @@ export interface FullScientificPaper {
                 [class.active]="statusFilter() === 'PENDING'"
                 (click)="statusFilter.set('PENDING')"
               >
-                ⏳ Pendientes ({{ pendingCount() }})
+                Pendientes ({{ pendingCount() }})
               </button>
               <button
                 [class.active]="statusFilter() === 'RESOLVED'"
@@ -426,15 +427,17 @@ export interface FullScientificPaper {
                 <blockquote class="selected-text-preview">"{{ selectedSnippetText }}"</blockquote>
               } @else {
                 <div class="target-page-indicator">
-                  📌 Anotación referida a la Página <strong>{{ activePdfPage() || currentPage() }}</strong> del artículo
+                  Anotación referida a la Página <strong>{{ activePdfPage() || currentPage() }}</strong> del artículo
                 </div>
               }
 
-              <textarea
-                [(ngModel)]="newAnnotationContent"
-                placeholder="Escribe o dicta tu observación, hipótesis o pregunta para el consorcio..."
-                rows="3"
-              ></textarea>
+              <app-mention-field
+                [multiline]="true"
+                [rows]="3"
+                [value]="newAnnotationContent"
+                (valueChange)="newAnnotationContent = $event"
+                placeholder="Escribe o dicta tu observación... Usa &#64; para etiquetar personas o grupos"
+              />
 
               <div class="card-actions">
                 <button class="btn-cancel-ann" (click)="isCreatingNew.set(false)">Cancelar</button>
@@ -525,7 +528,7 @@ export interface FullScientificPaper {
                           class="btn-reply-to"
                           (click)="setReplyingTo(ann.id, comment.id, comment.author.fullName)"
                         >
-                          ↩️ Responder
+                          ↩ Responder
                         </button>
 
                         @if (comment.replies && comment.replies.length > 0) {
@@ -556,11 +559,12 @@ export interface FullScientificPaper {
                     </div>
                   }
                   <div class="input-action-row">
-                    <input
-                      type="text"
-                      [(ngModel)]="activeReplyText[ann.id]"
-                      (keyup.enter)="submitReply(ann.id)"
-                      placeholder="Escribe o dicta una respuesta o acuerdo..."
+                    <app-mention-field
+                      [value]="activeReplyText[ann.id] || ''"
+                      (valueChange)="activeReplyText[ann.id] = $event"
+                      [submitOnEnter]="true"
+                      (submitted)="submitReply(ann.id)"
+                      placeholder="Escribe o dicta una respuesta... Usa &#64; para etiquetar"
                     />
                     <app-voice-input-btn
                       [compact]="true"
@@ -637,7 +641,7 @@ export interface FullScientificPaper {
     .meta-titles h3 {
       margin: 0 0 2px 0;
       font-size: 16px;
-      color: #0f172a;
+      color: #17262E;
       font-weight: 700;
     }
     .meta-subline {
@@ -645,15 +649,15 @@ export interface FullScientificPaper {
       align-items: center;
       gap: 10px;
       font-size: 12px;
-      color: #64748b;
+      color: #55666D;
     }
     .paper-authors-chip {
       font-weight: 600;
-      color: #1e3a8a;
+      color: #0A4756;
     }
     .paper-doi-chip {
       font-family: monospace;
-      color: #64748b;
+      color: #55666D;
     }
     .paper-journal-chip {
       font-style: italic;
@@ -684,7 +688,7 @@ export interface FullScientificPaper {
       transition: all 0.15s;
     }
     .mode-btn.active {
-      background: #1e3a8a;
+      background: #0A4756;
       color: #ffffff;
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
     }
@@ -701,12 +705,12 @@ export interface FullScientificPaper {
       transition: all 0.15s;
     }
     .btn-download-pdf {
-      background: #eff6ff;
-      border: 1px solid #bfdbfe;
-      color: #1e40af;
+      background: #EBF3F4;
+      border: 1px solid #BCD6DB;
+      color: #0E5A6B;
     }
     .btn-download-pdf:hover {
-      background: #dbeafe;
+      background: #DCEAEC;
     }
     .btn-toggle-sidebar {
       background: #0284c7;
@@ -727,13 +731,13 @@ export interface FullScientificPaper {
       transform: translateY(-1px);
     }
     .btn-back-library {
-      background: #f8fafc;
+      background: #F3F6F5;
       border: 1px solid #cbd5e1;
       color: #334155;
     }
     .btn-back-library:hover {
       background: #e2e8f0;
-      color: #0f172a;
+      color: #17262E;
     }
 
     /* GRID PRINCIPAL */
@@ -790,7 +794,7 @@ export interface FullScientificPaper {
     }
     .page-indicator {
       font-weight: 700;
-      color: #0f172a;
+      color: #17262E;
     }
     .section-quick-jumps {
       display: flex;
@@ -801,12 +805,12 @@ export interface FullScientificPaper {
     .jump-label {
       font-size: 11px;
       font-weight: 700;
-      color: #64748b;
+      color: #55666D;
       text-transform: uppercase;
     }
     .jump-btn {
       padding: 3px 8px;
-      background: #f8fafc;
+      background: #F3F6F5;
       border: 1px solid #cbd5e1;
       border-radius: 4px;
       font-size: 11px;
@@ -817,9 +821,9 @@ export interface FullScientificPaper {
       transition: all 0.15s;
     }
     .jump-btn:hover {
-      background: #1e3a8a;
+      background: #0A4756;
       color: #ffffff;
-      border-color: #1e3a8a;
+      border-color: #0A4756;
     }
     .zoom-controls {
       display: flex;
@@ -827,7 +831,7 @@ export interface FullScientificPaper {
       gap: 4px;
     }
     .zoom-controls button {
-      background: #f8fafc;
+      background: #F3F6F5;
       border: 1px solid #cbd5e1;
       border-radius: 4px;
       padding: 2px 7px;
@@ -866,7 +870,7 @@ export interface FullScientificPaper {
       background: #0369a1;
     }
     .paper-header-block {
-      border-bottom: 2px solid #0f172a;
+      border-bottom: 2px solid #17262E;
       padding-bottom: 18px;
       margin-bottom: 24px;
     }
@@ -895,7 +899,7 @@ export interface FullScientificPaper {
       font-size: 22px;
       font-weight: 800;
       margin: 8px 0;
-      color: #0f172a;
+      color: #17262E;
       line-height: 1.35;
     }
     .sheet-authors {
@@ -909,7 +913,7 @@ export interface FullScientificPaper {
       flex-wrap: wrap;
       gap: 16px;
       font-size: 12px;
-      color: #64748b;
+      color: #55666D;
       align-items: center;
     }
     .keywords-list {
@@ -940,7 +944,7 @@ export interface FullScientificPaper {
       margin-bottom: 12px;
     }
     .sec-num {
-      background: #1e3a8a;
+      background: #0A4756;
       color: #ffffff;
       font-size: 12px;
       font-weight: 800;
@@ -954,7 +958,7 @@ export interface FullScientificPaper {
     .section-title-badge h4 {
       margin: 0;
       font-size: 16px;
-      color: #0f172a;
+      color: #17262E;
       font-weight: 700;
     }
     .sheet-paragraph {
@@ -964,16 +968,16 @@ export interface FullScientificPaper {
       line-height: 1.7;
     }
     .abstract-box {
-      background: #f8fafc;
-      border-left: 4px solid #1e3a8a;
+      background: #F3F6F5;
+      border-left: 4px solid #0A4756;
       padding: 16px 20px;
       border-radius: 0 8px 8px 0;
       font-style: italic;
       color: #1e293b;
     }
     .methodology-note-banner {
-      background: #eff6ff;
-      border: 1px solid #bfdbfe;
+      background: #EBF3F4;
+      border: 1px solid #BCD6DB;
       border-radius: 8px;
       padding: 10px 14px;
       display: flex;
@@ -981,7 +985,7 @@ export interface FullScientificPaper {
       gap: 12px;
       margin-bottom: 14px;
       font-size: 13px;
-      color: #1e40af;
+      color: #0E5A6B;
     }
 
     /* RESALTADOS INTERACTIVOS */
@@ -1003,7 +1007,7 @@ export interface FullScientificPaper {
     }
     .mention-highlight {
       background: rgba(191, 219, 254, 0.85);
-      border-bottom: 2px solid #2563eb;
+      border-bottom: 2px solid #0E5A6B;
     }
     .badge-inline-resolved {
       font-size: 10px;
@@ -1016,7 +1020,7 @@ export interface FullScientificPaper {
     }
     .badge-inline-mention {
       font-size: 10px;
-      background: #1e40af;
+      background: #0E5A6B;
       color: #fff;
       padding: 2px 6px;
       border-radius: 3px;
@@ -1027,7 +1031,7 @@ export interface FullScientificPaper {
     /* TABLA CIENTÍFICA */
     .scientific-table-card {
       margin: 20px 0;
-      background: #f8fafc;
+      background: #F3F6F5;
       border: 1px solid #cbd5e1;
       border-radius: 8px;
       overflow: hidden;
@@ -1037,7 +1041,7 @@ export interface FullScientificPaper {
       background: #f1f5f9;
       border-bottom: 1px solid #cbd5e1;
       font-size: 13px;
-      color: #0f172a;
+      color: #17262E;
     }
     .table-scroll-wrapper {
       overflow-x: auto;
@@ -1052,7 +1056,7 @@ export interface FullScientificPaper {
       background: #ffffff;
       padding: 8px 14px;
       font-weight: 700;
-      color: #0f172a;
+      color: #17262E;
       border-bottom: 2px solid #cbd5e1;
     }
     .academic-table td {
@@ -1066,7 +1070,7 @@ export interface FullScientificPaper {
     .table-footer-notes {
       padding: 8px 14px;
       font-size: 11px;
-      color: #64748b;
+      color: #55666D;
       font-style: italic;
     }
 
@@ -1107,7 +1111,7 @@ export interface FullScientificPaper {
       justify-content: space-between;
       align-items: center;
       padding: 8px 16px;
-      background: #0f172a;
+      background: #17262E;
       color: #cbd5e1;
       font-size: 12px;
       border-bottom: 1px solid #334155;
@@ -1127,7 +1131,7 @@ export interface FullScientificPaper {
     /* BOTÓN FLOTANTE */
     .btn-floating-annotate {
       position: absolute;
-      background: #1e40af;
+      background: #0E5A6B;
       color: #fff;
       border: none;
       padding: 8px 14px;
@@ -1142,7 +1146,7 @@ export interface FullScientificPaper {
       transition: transform 120ms cubic-bezier(0.23, 1, 0.32, 1), background-color 150ms ease;
     }
     .btn-floating-annotate:hover {
-      background: #1d4ed8;
+      background: #0E5A6B;
       transform: translateY(-2px);
     }
     .btn-floating-annotate:active {
@@ -1172,7 +1176,7 @@ export interface FullScientificPaper {
     }
     .sidebar-header {
       padding: 12px 18px;
-      background: #f8fafc;
+      background: #F3F6F5;
       border-bottom: 1px solid #e2e8f0;
       display: flex;
       flex-direction: column;
@@ -1186,7 +1190,7 @@ export interface FullScientificPaper {
     }
     .sidebar-title-row h4 {
       margin: 0;
-      color: #1e40af;
+      color: #0E5A6B;
       font-size: 14px;
       font-weight: 700;
     }
@@ -1215,7 +1219,7 @@ export interface FullScientificPaper {
     .filter-pills button {
       background: #ffffff;
       border: 1px solid #cbd5e1;
-      color: #64748b;
+      color: #55666D;
       padding: 4px 10px;
       border-radius: 14px;
       font-size: 11px;
@@ -1223,9 +1227,9 @@ export interface FullScientificPaper {
       transition: all 0.15s;
     }
     .filter-pills button.active {
-      background: #1e40af;
+      background: #0E5A6B;
       color: #ffffff;
-      border-color: #1e40af;
+      border-color: #0E5A6B;
       font-weight: 700;
     }
     .annotations-scroll-list {
@@ -1235,7 +1239,7 @@ export interface FullScientificPaper {
       display: flex;
       flex-direction: column;
       gap: 14px;
-      background: #f8fafc;
+      background: #F3F6F5;
     }
     .annotation-thread-card {
       background: #ffffff;
@@ -1243,11 +1247,11 @@ export interface FullScientificPaper {
       border-radius: 8px;
       padding: 14px;
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-      border-left: 4px solid #1e40af;
+      border-left: 4px solid #0E5A6B;
       transition: all 0.15s;
     }
     .annotation-thread-card.selected {
-      border-color: #2563eb;
+      border-color: #0E5A6B;
       box-shadow: 0 4px 12px rgba(37, 99, 235, 0.15);
     }
     .annotation-thread-card.is-resolved {
@@ -1274,12 +1278,12 @@ export interface FullScientificPaper {
     .author-name {
       font-size: 12px;
       font-weight: 700;
-      color: #0f172a;
+      color: #17262E;
       display: block;
     }
     .ann-date {
       font-size: 10px;
-      color: #64748b;
+      color: #55666D;
     }
     .btn-resolved-status {
       font-size: 11px;
@@ -1328,7 +1332,7 @@ export interface FullScientificPaper {
       gap: 8px;
     }
     .comment-item {
-      background: #f8fafc;
+      background: #F3F6F5;
       border: 1px solid #e2e8f0;
       border-radius: 6px;
       padding: 8px;
@@ -1347,11 +1351,11 @@ export interface FullScientificPaper {
     }
     .comment-author {
       font-weight: 700;
-      color: #0f172a;
+      color: #17262E;
     }
     .comment-time {
       font-size: 10px;
-      color: #64748b;
+      color: #55666D;
       margin-left: auto;
     }
     .comment-body {
@@ -1362,7 +1366,7 @@ export interface FullScientificPaper {
     .btn-reply-to {
       background: transparent;
       border: none;
-      color: #1e40af;
+      color: #0E5A6B;
       font-size: 11px;
       cursor: pointer;
       margin-top: 4px;
@@ -1393,8 +1397,8 @@ export interface FullScientificPaper {
       display: flex;
       justify-content: space-between;
       font-size: 11px;
-      color: #1e40af;
-      background: #eff6ff;
+      color: #0E5A6B;
+      background: #EBF3F4;
       padding: 3px 8px;
       border-radius: 4px;
     }
@@ -1410,20 +1414,20 @@ export interface FullScientificPaper {
     }
     .input-action-row input {
       flex: 1;
-      background: #f8fafc;
+      background: #F3F6F5;
       border: 1px solid #cbd5e1;
       padding: 7px 12px;
       border-radius: 6px;
-      color: #0f172a;
+      color: #17262E;
       font-size: 12px;
     }
     .input-action-row input:focus {
-      border-color: #1e40af;
+      border-color: #0E5A6B;
       outline: none;
       background: #ffffff;
     }
     .btn-send-reply {
-      background: #1e40af;
+      background: #0E5A6B;
       color: #fff;
       border: none;
       padding: 7px 14px;
@@ -1433,7 +1437,7 @@ export interface FullScientificPaper {
       font-weight: 600;
     }
     .btn-send-reply:hover:not(:disabled) {
-      background: #1d4ed8;
+      background: #0E5A6B;
     }
     .btn-send-reply:disabled {
       opacity: 0.5;
@@ -1441,8 +1445,8 @@ export interface FullScientificPaper {
 
     /* NUEVA ANOTACIÓN */
     .new-annotation-card {
-      background: #f8fafc;
-      border: 1px solid #bfdbfe;
+      background: #F3F6F5;
+      border: 1px solid #BCD6DB;
       border-radius: 8px;
       padding: 12px;
       margin: 12px;
@@ -1462,13 +1466,13 @@ export interface FullScientificPaper {
     }
     .tag-new {
       font-size: 11px;
-      color: #1e40af;
+      color: #0E5A6B;
       font-weight: 700;
     }
     .btn-close {
       background: transparent;
       border: none;
-      color: #64748b;
+      color: #55666D;
       cursor: pointer;
     }
     .selected-text-preview {
@@ -1482,14 +1486,14 @@ export interface FullScientificPaper {
     .new-annotation-card textarea {
       background: #ffffff;
       border: 1px solid #cbd5e1;
-      color: #0f172a;
+      color: #17262E;
       padding: 8px;
       border-radius: 6px;
       font-size: 12px;
     }
     .new-annotation-card textarea:focus {
       outline: none;
-      border-color: #1e40af;
+      border-color: #0E5A6B;
     }
     .card-actions {
       display: flex;
@@ -1499,7 +1503,7 @@ export interface FullScientificPaper {
     }
     .btn-cancel-ann {
       background: #f1f5f9;
-      color: #64748b;
+      color: #55666D;
       border: 1px solid #cbd5e1;
       padding: 6px 12px;
       border-radius: 6px;
@@ -1525,7 +1529,7 @@ export interface FullScientificPaper {
       font-weight: 500;
     }
     .btn-save {
-      background: #1e40af;
+      background: #0E5A6B;
       color: #fff;
       border: none;
       padding: 6px 14px;
@@ -1535,7 +1539,7 @@ export interface FullScientificPaper {
       cursor: pointer;
     }
     .btn-save:hover:not(:disabled) {
-      background: #1d4ed8;
+      background: #0E5A6B;
     }
     .btn-save:disabled {
       opacity: 0.5;
@@ -1544,7 +1548,7 @@ export interface FullScientificPaper {
     .empty-threads {
       padding: 30px;
       text-align: center;
-      color: #64748b;
+      color: #55666D;
       font-size: 13px;
     }
   `]
@@ -1595,7 +1599,7 @@ export class PdfAnnotatorComponent implements OnInit {
       id: 'paper-1',
       journal: 'Journal of Advanced Biomaterials Research • Vol. 14, 2026',
       title: 'Síntesis y Caracterización de Nanocelulosa Bacteriana Modificada para Liberación Controlada de Antibióticos',
-      authors: 'Dr. Carlos Méndez, Dra. Elena Ramos, Dr. Fernando Soto — Consorcio Interinstitucional C3pa',
+      authors: 'Dr. Carlos Méndez, Dra. Elena Ramos, Dr. Fernando Soto — Megaproyecto de Salud Metabólica · LNCC',
       doi: '10.1016/j.biomaterials.2026.119842',
       totalPages: 8,
       keywords: ['Nanocelulosa bacteriana', 'Komagataeibacter xylinus', 'Difracción XRD', 'Ecuación de Segal', 'Elución antibiótica', 'Biomateriales dérmicos'],
@@ -1608,7 +1612,7 @@ export class PdfAnnotatorComponent implements OnInit {
           paragraphs: [
             'Las infecciones microbianas persistentes en apósitos dérmicos representan un desafío crítico en medicina regenerativa. Los apósitos tradicionales de gasa o matrices sintéticas sufren de rápida desecación y liberación en bolo del antimicrobiano, induciendo citotoxicidad local y reduciendo la eficacia terapéutica.',
             'La nanocelulosa bacteriana sintetizada mediante fermentación estática o asistida en biorreactor presenta una nanoarquitectura reticular ultrafina con diámetros de fibra entre 20 y 80 nm. A diferencia de la celulosa vegetal, carece totalmente de lignina y hemicelulosa, lo que elimina la necesidad de procesos agresivos de delignificación.',
-            'El objetivo de esta investigación colegiada en el Consorcio C3pa fue estandarizar los parámetros de bioproceso para maximizar el rendimiento de biomasa seca y funcionalizar la superficie con grupos amina primarios sin comprometer la resistencia a la tracción.'
+            'El objetivo de esta investigación colegiada en el Megaproyecto de Salud Metabólica fue estandarizar los parámetros de bioproceso para maximizar el rendimiento de biomasa seca y funcionalizar la superficie con grupos amina primarios sin comprometer la resistencia a la tracción.'
           ]
         },
         {
@@ -1648,7 +1652,7 @@ export class PdfAnnotatorComponent implements OnInit {
           paragraphs: [
             'Se consolidó un protocolo robusto y reproducible para la síntesis, purificación alcalina y secado supercrítico de nanocelulosa bacteriana, conservando una cristalinidad del 78.4% y una nanoarquitectura porosa tridimensional intacta.',
             'El sistema demostró una liberación sostenida y controlada de ciprofloxacino a lo largo de 72 horas, superando las limitaciones de los apósitos comerciales actuales.',
-            'Los acuerdos de transferencia entre laboratorios del Consorcio C3pa permitirán avanzar a la fase de validación in vivo en modelos murinos de quemaduras de segundo grado en el siguiente trimestre.'
+            'Los acuerdos de transferencia entre laboratorios del Megaproyecto de Salud Metabólica permitirán avanzar a la fase de validación in vivo en modelos murinos de quemaduras de segundo grado en el siguiente trimestre.'
           ]
         }
       ],
@@ -1756,7 +1760,7 @@ export class PdfAnnotatorComponent implements OnInit {
           title: 'Introducción',
           paragraphs: [
             'El modelado matemático de liberación controlada permite optimizar las dosis terapéuticas evitando concentraciones plasmáticas tóxicas.',
-            'Este documento establece el procedimiento normalizado de trabajo (PNT) para todas las mediciones de fármacos en el consorcio C3pa.'
+            'Este documento establece el procedimiento normalizado de trabajo (PNT) para todas las mediciones de fármacos en el Megaproyecto de Salud Metabólica.'
           ]
         },
         {
@@ -1790,7 +1794,7 @@ export class PdfAnnotatorComponent implements OnInit {
           sectionNumber: '5',
           title: 'Conclusiones',
           paragraphs: [
-            'El protocolo queda homologado y disponible para la evaluación de nuevos compuestos bioactivos en C3pa.'
+            'El protocolo queda homologado y disponible para la evaluación de nuevos compuestos bioactivos en Salud Metabólica.'
           ]
         }
       ],
@@ -1874,13 +1878,13 @@ export class PdfAnnotatorComponent implements OnInit {
     // Si es un paper nuevo subido por el usuario, armamos un artículo estructurado completo dinámicamente
     return {
       id: id,
-      journal: 'Repositorio Científico Colegiado C3pa • 2026',
+      journal: 'Repositorio Científico Salud Metabólica • 2026',
       title: this.paperTitle(),
       authors: this.paperAuthors(),
       doi: '10.5281/zenodo.' + id.replace(/[^0-9]/g, '4892'),
       totalPages: 5,
       keywords: ['Biomateriales', 'Modelado Metabólico', 'Consorcio C3', 'Datos Abiertos'],
-      abstract: `Este artículo científico titulado "${this.paperTitle()}" forma parte del repositorio institucional del Consorcio C3pa. Presenta avances experimentales y metodológicos evaluados por el equipo colegiado.`,
+      abstract: `Este artículo científico titulado "${this.paperTitle()}" forma parte del repositorio institucional del Megaproyecto de Salud Metabólica. Presenta avances experimentales y metodológicos evaluados por el equipo colegiado.`,
       sections: [
         {
           id: 'sec-intro',
@@ -1896,7 +1900,7 @@ export class PdfAnnotatorComponent implements OnInit {
           sectionNumber: '2',
           title: 'Metodología y Condiciones Experimentales',
           paragraphs: [
-            'Se implementaron protocolos estandarizados conforme a los acuerdos del consorcio C3pa.',
+            'Se implementaron protocolos estandarizados conforme a los acuerdos del Megaproyecto de Salud Metabólica.',
             'Los datos cuantitativos fueron recopilados mediante triplicados experimentales y analizados con modelos estadísticos de alta confianza.'
           ]
         },
@@ -1928,7 +1932,7 @@ export class PdfAnnotatorComponent implements OnInit {
         }
       ],
       references: [
-        'Consorcio C3pa (2026). Registro colegiado de investigación y modelado biológico.',
+        'Megaproyecto de Salud Metabólica (2026). Registro colegiado de investigación y modelado biológico.',
         'Méndez, C., Ramos, E., et al. (2026). Journal of Advanced Biomaterials Research.'
       ]
     };

@@ -77,86 +77,86 @@ async def get_current_user_dummy() -> UserMiniDTO:
 mock_decisions_db: Dict[str, Dict[str, Any]] = {
     "dec-1": {
         "id": "dec-1",
-        "space_id": "space-nanocelulosa",
-        "space_name": "Línea 1: Nanocelulosa y Síntesis",
-        "title": "Adopción de 250 rpm y 28°C como parámetros estándar de fermentación en biorreactor 5L",
-        "rationale": "Los ensayos comparativos a 300 rpm generaron un 18% de lisis celular por cizallamiento. A 250 rpm se obtuvo el rendimiento óptimo de 3.4 g/L sin daño estructural en la red fibrilar.",
+        "space_id": "space-obesidad",
+        "space_name": "Obesidad",
+        "title": "Estandarización de variables ENSANUT 2021 y 2024 sobre malla AGEB / municipal",
+        "rationale": "Para hacer conmensurables las encuestas ENSANUT con DENUE y Censo 2020 en el Pre/procesador de datos, se acordó armonizar el diccionario de variables antropométricas y de entorno alimentario.",
         "status": "APPROVED",
         "recorded_by": {
             "id": "u-carlos",
             "full_name": "Dr. Carlos Méndez",
-            "academic_title": "Líder Nanocelulosa",
+            "academic_title": "Sistemas Complejos y Datos",
             "avatar_url": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80",
-            "institution_name": "Centro de Investigaciones en Biomateriales"
+            "institution_name": "C3-UNAM · LNCC"
         },
-        "origin_discussion_title": "Discusión sobre velocidad de agitación en artículo de caracterización",
+        "origin_discussion_title": "Plenaria de datos conmensurables (Fase 2)",
         "tasks": [
             {
                 "id": "task-1",
                 "decision_id": "dec-1",
-                "space_id": "space-nanocelulosa",
-                "title": "Actualizar el Protocolo Operativo Estándar (POE) de fermentación en la biblioteca",
-                "description": "Subir la versión 2.1 del PDF con los parámetros aprobados.",
+                "space_id": "space-obesidad",
+                "title": "Publicar el diccionario armonizado de variables ENSANUT 2024 en la Biblioteca",
+                "description": "Subir el documento técnico para revisión de INSP y C3-UNAM.",
                 "assigned_to": {
                     "id": "u-carlos",
                     "full_name": "Dr. Carlos Méndez",
                     "avatar_url": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80"
                 },
                 "status": "DONE",
-                "due_date": "2026-10-24",
-                "created_at": "2026-10-22T10:00:00Z"
+                "due_date": "2026-11-24",
+                "created_at": "2026-11-10T10:00:00Z"
             },
             {
                 "id": "task-2",
                 "decision_id": "dec-1",
-                "space_id": "space-nanocelulosa",
-                "title": "Producir lote experimental de 30 discos de membrana para el grupo de citotoxicidad",
-                "description": "Entregar muestras acondicionadas y esterilizadas en autoclave.",
+                "space_id": "space-obesidad",
+                "title": "Completar agrupamiento geográfico (Fase 3) de DENUE y ENSANUT 2024",
+                "description": "Integrar celdas AGEB y municipios en el Servicio de mallas.",
                 "assigned_to": {
                     "id": "u-carlos",
                     "full_name": "Dr. Carlos Méndez",
                     "avatar_url": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80"
                 },
                 "status": "IN_PROGRESS",
-                "due_date": "2026-10-29",
-                "created_at": "2026-10-22T10:00:00Z"
+                "due_date": "2026-12-08",
+                "created_at": "2026-11-10T10:00:00Z"
             }
         ],
-        "resolved_at": "2026-10-22T12:00:00Z"
+        "resolved_at": "2026-11-12T12:00:00Z"
     },
     "dec-2": {
         "id": "dec-2",
-        "space_id": "space-biomateriales",
-        "space_name": "Línea 2: Biomateriales y Citotoxicidad",
-        "title": "Sustitución del ensayo MTT por Alamar Blue en matrices de celulosa",
-        "rationale": "El formazán insoluble producido en el ensayo MTT queda atrapado mecánicamente en la red porosa de la celulosa, provocando falsos negativos de viabilidad celular. La resazurina en solución líquida resuelve el artefacto de medición.",
+        "space_id": "space-diabetes-t2",
+        "space_name": "Diabetes tipo 2",
+        "title": "Protocolo de validación por especialistas de las 318 relaciones de la Red de Factores",
+        "rationale": "Las relaciones extraídas de los 249 artículos son una propuesta inicial. Se acordó clasificar cada vínculo en los 9 grados de evidencia (Causal a Correlacional) con revisión de INCMNSZ, INSP e INMEGEN.",
         "status": "APPROVED",
         "recorded_by": {
-            "id": "u-sofia",
-            "full_name": "Dra. Sofía Alarcón",
-            "academic_title": "Líder Biomateriales",
-            "avatar_url": "https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=150&q=80",
-            "institution_name": "Facultad de Medicina y Ciencias de la Salud"
+            "id": "u-elena",
+            "full_name": "Dra. Elena Ramos",
+            "academic_title": "Investigadora en Salud Pública",
+            "avatar_url": "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=150&q=80",
+            "institution_name": "INSP · Salud Metabólica"
         },
-        "origin_discussion_title": "Pregunta Metodológica en el Muro Social sobre absorbancia de formazán",
+        "origin_discussion_title": "Mesa de trabajo sobre grados de evidencia causal",
         "tasks": [
             {
                 "id": "task-3",
                 "decision_id": "dec-2",
-                "space_id": "space-biomateriales",
-                "title": "Adquirir kit de reactivo Resazurina / Alamar Blue para los 3 laboratorios asociados",
-                "description": "Coordinar compra centralizada con el presupuesto del consorcio.",
+                "space_id": "space-diabetes-t2",
+                "title": "Revisar los 42 vínculos de Diabetes tipo 2 y 21 de Resistencia a la insulina",
+                "description": "Confirmar citas y páginas en la Red de Factores antes de la sesión presencial del 2 de diciembre.",
                 "assigned_to": {
                     "id": "00000000-0000-0000-0000-000000000001",
                     "full_name": "Dra. Elena Ramos",
                     "avatar_url": "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=150&q=80"
                 },
                 "status": "TODO",
-                "due_date": "2026-10-31",
-                "created_at": "2026-10-25T15:00:00Z"
+                "due_date": "2026-12-01",
+                "created_at": "2026-11-15T15:00:00Z"
             }
         ],
-        "resolved_at": "2026-10-25T15:00:00Z"
+        "resolved_at": "2026-11-15T15:00:00Z"
     }
 }
 

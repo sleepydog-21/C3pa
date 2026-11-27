@@ -14,9 +14,13 @@ import { NotificationService, NotificationItem } from '../../core/services/notif
         class="bell-btn" 
         [class.has-unread]="unreadCount() > 0"
         (click)="toggleMenu()"
-        title="Notificaciones colegiadas en tiempo real"
+        title="Notificaciones"
+        aria-label="Notificaciones"
       >
-        <span class="bell-icon">🔔</span>
+        <svg class="bell-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+          <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+        </svg>
         @if (unreadCount() > 0) {
           <span class="badge">{{ unreadCount() }}</span>
         }
@@ -64,7 +68,7 @@ import { NotificationService, NotificationItem } from '../../core/services/notif
           <div class="notif-list">
             @if (displayedNotifications().length === 0) {
               <div class="empty-state">
-                <span class="empty-icon">📭</span>
+                <span class="empty-icon"></span>
                 <p>No tienes notificaciones pendientes en este momento.</p>
               </div>
             } @else {
@@ -78,7 +82,7 @@ import { NotificationService, NotificationItem } from '../../core/services/notif
                     @if (item.actor_avatar && item.actor_avatar.startsWith('http')) {
                       <img [src]="item.actor_avatar" class="avatar-photo" alt="" />
                     } @else {
-                      <span>{{ item.actor_avatar || '🔔' }}</span>
+                      <span>{{ item.actor_avatar || '' }}</span>
                     }
                   </div>
                   <div class="item-content">
@@ -105,7 +109,7 @@ import { NotificationService, NotificationItem } from '../../core/services/notif
 
           <div class="popover-footer-actions">
             <button type="button" class="btn-open-personal-center" (click)="openPersonalCenter()">
-              ↔️ Abrir Centro Personal y Navegador Lateral →
+              ↔ Abrir Centro Personal y Navegador Lateral →
             </button>
           </div>
         </div>
@@ -135,8 +139,8 @@ import { NotificationService, NotificationItem } from '../../core/services/notif
 
       &:hover {
         background: #334155;
-        border-color: #64748b;
-        color: #f8fafc;
+        border-color: #55666D;
+        color: #F3F6F5;
         transform: translateY(-1px);
       }
 
@@ -185,7 +189,7 @@ import { NotificationService, NotificationItem } from '../../core/services/notif
       right: 0;
       width: 380px;
       max-height: 520px;
-      background: #0f172a;
+      background: #17262E;
       border: 1px solid #334155;
       border-radius: 14px;
       box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.05);
@@ -225,7 +229,7 @@ import { NotificationService, NotificationItem } from '../../core/services/notif
           margin: 0;
           font-size: 0.95rem;
           font-weight: 700;
-          color: #f8fafc;
+          color: #F3F6F5;
         }
 
         .counter-pill {
@@ -294,7 +298,7 @@ import { NotificationService, NotificationItem } from '../../core/services/notif
     .empty-state {
       padding: 40px 20px;
       text-align: center;
-      color: #64748b;
+      color: #55666D;
 
       .empty-icon {
         font-size: 2rem;
@@ -399,7 +403,7 @@ import { NotificationService, NotificationItem } from '../../core/services/notif
 
         .item-time {
           font-size: 0.7rem;
-          color: #64748b;
+          color: #55666D;
         }
       }
 
@@ -424,7 +428,7 @@ import { NotificationService, NotificationItem } from '../../core/services/notif
         font-size: 0.72rem;
 
         .actor-info {
-          color: #64748b;
+          color: #55666D;
 
           strong {
             color: #cbd5e1;
@@ -452,7 +456,7 @@ import { NotificationService, NotificationItem } from '../../core/services/notif
 
     .popover-footer-actions {
       padding: 10px 14px;
-      background: #0f172a;
+      background: #17262E;
       border-top: 1px solid #334155;
       text-align: center;
     }
@@ -515,12 +519,12 @@ export class NotificationBellComponent {
 
   getActionLabel(type: string): string {
     switch (type) {
-      case 'mention': return '💬 Mención';
-      case 'agreement': return '⚖️ Acuerdo';
-      case 'paper_upload': return '📄 Paper';
-      case 'deadline': return '⏰ Plazo';
-      case 'comment': return '💬 Comentario';
-      default: return '📢 Aviso';
+      case 'mention': return 'Mención';
+      case 'agreement': return 'Acuerdo';
+      case 'paper_upload': return 'Paper';
+      case 'deadline': return 'Plazo';
+      case 'comment': return 'Comentario';
+      default: return 'Aviso';
     }
   }
 

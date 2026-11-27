@@ -45,7 +45,7 @@ export interface TriageSummary {
 })
 export class TriageService {
   private http = inject(HttpClient);
-  private apiUrl = '/api/v1/triage';
+  private apiUrl = 'api/v1/triage';
 
   getItems(status: 'pending' | 'resolved' | 'all' = 'pending', itemType?: string): Observable<TriageItem[]> {
     let url = `${this.apiUrl}/items?status=${status}`;

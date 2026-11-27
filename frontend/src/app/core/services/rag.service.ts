@@ -16,7 +16,7 @@ export interface ChatMessage {
 })
 export class RAGService {
   private http = inject(HttpClient);
-  private apiUrl = '/api/v1/rag';
+  private apiUrl = 'api/v1/rag';
 
   askAssistant(
     query: string,
@@ -54,7 +54,7 @@ export class RAGService {
             snippet: "Verificar si la cristalinidad al 78% fue medida antes o después del secado por punto crítico. Esto altera la dispersión en agua.",
             target_tab: "pdf-viewer",
             item_id: "paper-1",
-            deep_link_label: "📑 Abrir Visor PDF en comentario no resuelto",
+            deep_link_label: "Abrir Visor PDF en comentario no resuelto",
             is_unresolved: true
           },
           {
@@ -67,7 +67,7 @@ export class RAGService {
             snippet: "¿Por qué no se utilizó buffer PBS al 1X en lugar de agua desionizada durante el lavado? Nos preocupa la viabilidad en contacto celular.",
             target_tab: "pdf-viewer",
             item_id: "paper-1",
-            deep_link_label: "📑 Abrir Visor PDF en pregunta de citotoxicidad",
+            deep_link_label: "Abrir Visor PDF en pregunta de citotoxicidad",
             is_unresolved: true
           }
         ],
@@ -90,7 +90,7 @@ export class RAGService {
             snippet: "@Dra. Principal por favor revisa el borrador subido a la biblioteca con los ensayos cinéticos a 45 °C.",
             target_tab: "feed",
             item_id: "post-1",
-            deep_link_label: "📋 Ir al Muro a responder mención",
+            deep_link_label: "Ir al Muro a responder mención",
             is_unresolved: false
           },
           {
@@ -103,7 +103,7 @@ export class RAGService {
             snippet: "@Dra. Principal solicitamos tu criterio sobre el punto crítico en difracción de rayos X.",
             target_tab: "pdf-viewer",
             item_id: "paper-1",
-            deep_link_label: "📑 Ir al Paper a responder mención",
+            deep_link_label: "Ir al Paper a responder mención",
             is_unresolved: true
           }
         ],
@@ -126,7 +126,7 @@ export class RAGService {
             snippet: "Obtención de nanofibras mediante hidrólisis a 45 °C con rendimiento de 78.4% y análisis de cristalinidad por DRX.",
             target_tab: "library",
             item_id: "paper-1",
-            deep_link_label: "📚 Ver artículo en la Biblioteca de Papers",
+            deep_link_label: "Ver artículo en la Biblioteca de Papers",
             is_unresolved: false
           },
           {
@@ -139,7 +139,7 @@ export class RAGService {
             snippet: "Completamos los ensayos cinéticos a 45 °C con agitación a 250 rpm. Se logró un rendimiento del 78.4%.",
             target_tab: "feed",
             item_id: "post-1",
-            deep_link_label: "📋 Ver publicación en el Muro",
+            deep_link_label: "Ver publicación en el Muro",
             is_unresolved: false
           }
         ],
@@ -161,7 +161,7 @@ export class RAGService {
           snippet: "La hidrólisis ácida se ejecutó a 45 °C con agitación constante durante 60 minutos con rendimiento del 78.4%.",
           target_tab: "pdf-viewer",
           item_id: "paper-1",
-          deep_link_label: "📑 Abrir en Visor de PDF",
+          deep_link_label: "Abrir en Visor de PDF",
           is_unresolved: false
         },
         {
@@ -174,7 +174,7 @@ export class RAGService {
           snippet: "Se aprueba por consenso fijar 50 nM como concentración estándar para todos los experimentos comparativos.",
           target_tab: "decisions",
           item_id: "dec-1",
-          deep_link_label: "📌 Ver Acuerdo en Tablero",
+          deep_link_label: "Ver Acuerdo en Tablero",
           is_unresolved: false
         }
       ],

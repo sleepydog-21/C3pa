@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Red de factores de la salud metabólica</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --fondo:#F2F5F4; --panel:#FFFFFF; --tinta:#13262B; --tenue:#5B6B6F; --linea:#D5DEDC;
+  --teal:#0E5A6B; --teal-suave:#E1EEF0; --ambar:#B7791F; --ambar-suave:#FBF1DC; --gris:#7C8B8E;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --serif:"Newsreader",Georgia,serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font-family:var(--sans);color:var(--tinta);background:var(--fondo);font-size:15px;line-height:1.45;display:flex;flex-direction:column}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ambar);outline-offset:2px}
+header.barra{display:flex;gap:16px;align-items:center;padding:10px 18px;background:var(--panel);border-bottom:1px solid var(--linea);flex-wrap:wrap}
+header.barra h1{font-family:var(--serif);font-weight:500;font-size:21px;margin:0;letter-spacing:-.01em}
+header.barra .sub{color:var(--tenue);font-size:13px}
+.buscador{position:relative;margin-left:auto;width:min(320px,100%)}
+.buscador input{width:100%;padding:7px 10px;border:1px solid var(--linea);border-radius:6px;background:var(--fondo)}
+.buscador ul{position:absolute;z-index:20;left:0;right:0;top:100%;margin:2px 0 0;padding:4px;list-style:none;background:var(--panel);border:1px solid var(--linea);border-radius:6px;box-shadow:0 6px 18px rgba(19,38,43,.12);max-height:320px;overflow:auto}
+.buscador li{padding:6px 8px;border-radius:4px;cursor:pointer}
+.buscador li:hover,.buscador li.activo{background:var(--teal-suave)}
+.buscador li small{color:var(--tenue)}
+main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(340px,1fr)}
+.izq{display:flex;flex-direction:column;min-width:0;min-height:0;border-right:1px solid var(--linea)}
+.pestanas{display:flex;gap:6px;padding:10px 14px;align-items:center;border-bottom:1px solid var(--linea);background:var(--panel);flex-wrap:wrap}
+.pestanas button{border:1px solid var(--linea);background:var(--fondo);padding:6px 13px;border-radius:6px;color:var(--tinta);font-weight:500;font-size:13.5px}
+.pestanas button:hover{border-color:var(--teal);background:var(--teal-suave);color:var(--teal)}
+.pestanas button[aria-selected=true]{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:600}
+.pestanas .rastro{flex:1;min-width:180px;text-align:right;margin-left:8px;font-size:12.5px;color:var(--tenue);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lienzo{flex:1;min-height:0;overflow:auto;position:relative}
+.leyenda{display:flex;flex-wrap:wrap;gap:4px 14px;padding:8px 14px;border-top:1px solid var(--linea);background:var(--panel);font-size:12.5px}
+.leyenda label{display:flex;align-items:center;gap:5px;cursor:pointer;white-space:nowrap}
+.leyenda input{margin:0;accent-color:var(--teal)}
+.leyenda svg{flex:none}
+.der{min-width:0;min-height:0;display:flex;flex-direction:column;background:var(--panel)}
+form.preguntar{padding:12px 16px 10px;border-bottom:1px solid var(--linea);background:var(--teal-suave)}
+form.preguntar label{display:block;font-family:var(--serif);font-size:18px;font-weight:500;color:var(--teal);margin-bottom:6px}
+form.preguntar label small{font-family:var(--sans);font-size:12.5px;font-weight:400;color:var(--tenue);margin-left:6px}
+form.preguntar .fila{display:flex;gap:8px}
+form.preguntar input{flex:1;min-width:0;padding:10px 12px;border:1.5px solid var(--teal);border-radius:6px;background:#fff;font-size:15.5px}
+form.preguntar .ejemplos{display:flex;flex-wrap:wrap;gap:5px 6px;margin-top:8px;font-size:12.5px;color:var(--tenue);align-items:center}
+form.preguntar .ejemplos button{border:1px solid #BCD6DB;background:#fff;color:var(--teal);border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:400}
+form.preguntar .ejemplos button:hover{border-color:var(--teal)}
+.pestanas button.inicio{border:1px solid var(--linea);border-radius:6px;background:var(--panel);color:var(--teal);padding:6px 10px;margin:0 4px 0 0;font-size:13px}
+.pestanas button.inicio:hover{border-color:var(--teal)}
+form.preguntar button,.btn{padding:8px 14px;border:1px solid var(--teal);background:var(--teal);color:#fff;border-radius:6px;font-weight:500}
+form.preguntar button[disabled]{opacity:.6;cursor:wait}
+.ficha{flex:1;min-height:0;overflow:auto;padding:18px 22px 40px}
+.ficha h2{font-family:var(--serif);font-weight:500;font-size:27px;line-height:1.15;margin:0 0 2px;letter-spacing:-.01em}
+.ficha .en{color:var(--tenue);font-style:italic;margin:0 0 10px}
+.ficha h3{font-size:14px;font-weight:600;margin:22px 0 6px}
+.ficha p{margin:0 0 10px;max-width:68ch}
+.ficha .def{font-family:var(--serif);font-size:17.5px;line-height:1.5}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;padding:2px 9px;border-radius:99px;border:1px solid var(--linea);background:var(--fondo);white-space:nowrap}
+.chip i{width:9px;height:9px;border-radius:2px;display:inline-block}
+.chip.causal{background:var(--teal);border-color:var(--teal);color:#fff}
+.chip.aviso{background:var(--ambar-suave);border-color:#E9D29E}
+ul.rel,ul.arts{list-style:none;margin:0;padding:0}
+ul.rel li{display:grid;grid-template-columns:22px 1fr auto;gap:8px;align-items:baseline;padding:6px 8px;border-radius:6px;cursor:pointer;border-bottom:1px solid var(--fondo)}
+ul.rel li:hover{background:var(--teal-suave)}
+ul.rel .sg{font-weight:600;text-align:center}
+ul.rel .n{color:var(--tenue);font-size:12.5px}
+ul.rel .g{font-size:12px;color:var(--tenue);white-space:nowrap}
+ul.rel .g.c{color:var(--teal);font-weight:600}
+ul.arts li{padding:9px 0;border-bottom:1px solid var(--linea)}
+ul.arts .t{font-weight:500}
+ul.arts .m{color:var(--tenue);font-size:13px}
+ul.arts .id{font-size:12px;font-weight:600;color:var(--teal);margin-right:6px}
+ul.arts a{color:var(--teal)}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.tags span{font-size:11.5px;padding:1px 7px;border-radius:4px;background:var(--fondo);color:var(--tenue)}
+.tags span.clave{background:var(--teal-suave);color:var(--teal);font-weight:500}
+.tags span.falta{background:var(--ambar-suave);color:#7A5210}
+.enlace{background:none;border:none;padding:0;color:var(--teal);text-decoration:underline;text-underline-offset:2px}
+.par{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px}
+.par button{font-family:var(--serif);font-size:22px;line-height:1.2;background:none;border:none;border-bottom:1px solid var(--linea);padding:0;text-align:left}
+.par button:hover{border-color:var(--teal);color:var(--teal)}
+.par .fl{font-size:22px;color:var(--teal)}
+.nota{border-left:3px solid var(--ambar);background:var(--ambar-suave);padding:8px 12px;border-radius:0 6px 6px 0;font-size:13.5px;margin:14px 0}
+.barras{display:grid;grid-template-columns:auto 1fr auto;gap:3px 8px;font-size:12.5px;align-items:center;max-width:460px}
+.barras div.b{height:8px;background:var(--teal);border-radius:2px;opacity:.75}
+.resp{white-space:pre-wrap;font-size:15.5px;max-width:70ch}
+.cita{font-size:12px;font-weight:600;color:var(--teal);background:var(--teal-suave);border:none;border-radius:4px;padding:0 5px;margin:0 1px}
+.vacio{color:var(--tenue)}
+/* mapa */
+table.mapa{border-collapse:separate;border-spacing:0;min-width:980px;width:100%;font-size:12.5px}
+table.mapa th{position:sticky;top:0;background:var(--fondo);z-index:3;text-align:left;font-weight:600;padding:8px 8px;border-bottom:1px solid var(--linea);font-size:12.5px}
+table.mapa th.cat{position:sticky;left:0;z-index:2;top:auto;min-width:150px;max-width:170px;vertical-align:top;border-right:1px solid var(--linea);font-weight:500}
+table.mapa thead th.cat{z-index:4;top:0}
+table.mapa th.cat i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px}
+table.mapa td{vertical-align:top;padding:6px;border-bottom:1px solid var(--linea);border-right:1px dashed var(--linea)}
+.pildora{display:block;width:100%;text-align:left;margin:0 0 4px;padding:3px 7px;border-radius:5px;border:1px solid var(--linea);border-left:4px solid var(--c);background:var(--panel);font-size:12.5px;line-height:1.25;transition:opacity .15s}
+.pildora:hover{border-color:var(--tinta)}
+.mapa.foco .pildora{opacity:.22}
+.mapa.foco .pildora.yo{opacity:1;background:var(--tinta);color:#fff;border-color:var(--tinta)}
+.mapa.foco .pildora.rc{opacity:1;box-shadow:0 0 0 2px var(--teal)}
+.mapa.foco .pildora.ro{opacity:1;box-shadow:0 0 0 1px var(--gris)}
+.pildora.sel{background:var(--teal-suave)}
+/* vecindario */
+svg.red{display:block}
+svg.todo{display:block}
+svg.todo g.esc line{stroke:#DDE5E3;stroke-width:.8}
+svg.todo g.aristas line{opacity:.42}
+svg.todo g.aristas line.causal{opacity:.7}
+svg.todo circle.f{stroke:#fff;stroke-width:1.2;cursor:pointer}
+svg.todo circle.f:hover,svg.todo circle.f:focus{stroke:var(--tinta);stroke-width:2;outline:none}
+svg.todo g.escala rect{fill:var(--panel);stroke:var(--teal);stroke-width:1.3}
+svg.todo g.escala text{font-size:11.5px;font-weight:600;fill:var(--teal)}
+svg.todo text{font-family:var(--sans);font-size:11.5px;fill:var(--tinta);pointer-events:none}
+svg.todo g.rotulos text{display:none;paint-order:stroke;stroke:var(--fondo);stroke-width:3.5px;stroke-linejoin:round}
+svg.todo g.rotulos text.ver{display:block}
+svg.todo g.toque line{stroke:transparent;stroke-width:9;cursor:pointer;pointer-events:stroke}
+svg.todo circle.f,svg.todo g.aristas line{transition:opacity .15s}
+svg.todo.foco circle.f:not(.on){opacity:.6}
+svg.todo.foco g.aristas line:not(.on){opacity:.22}
+svg.todo.foco g.aristas line.on{opacity:1;stroke-width:2.6}
+svg.todo.foco g.aristas line.yo{stroke-width:4}
+svg.todo.foco g.esc line.on{stroke:var(--teal);stroke-width:1.3}
+svg.todo.foco circle.f.on{stroke:var(--tinta);stroke-width:1.8}
+svg.todo.foco circle.f.yo{stroke:var(--ambar);stroke-width:4;paint-order:stroke}
+svg.todo.foco g.escala.on rect{fill:var(--teal-suave);stroke-width:2}
+svg.todo.foco g.rotulos text{display:none}
+svg.todo.foco g.rotulos text.on{display:block;font-weight:500}
+.niveles{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:11.5px;color:var(--tenue);padding:7px 14px 3px}
+.niveles span{display:flex;gap:6px;align-items:center;cursor:default;line-height:1.35}
+.niveles span:hover{color:var(--tinta)}
+.niveles i{flex:none;width:9px;height:9px;border-radius:50%}
+svg.red g.nodo{transition:transform .38s cubic-bezier(.3,.7,.2,1),opacity .3s;cursor:pointer}
+svg.red g.nodo rect.caja{fill:var(--panel);stroke:var(--linea)}
+svg.red g.nodo:hover rect.caja{stroke:var(--tinta)}
+svg.red g.nodo.centro rect.caja{fill:var(--tinta);stroke:var(--tinta)}
+svg.red g.nodo.centro text{fill:#fff}
+svg.red g.nodo.mas rect.caja{stroke-dasharray:4 3;fill:var(--fondo)}
+svg.red text{font-family:var(--sans);font-size:12.5px;fill:var(--tinta);pointer-events:none}
+svg.red text.col{font-size:12.5px;fill:var(--tenue);font-weight:500}
+svg.red g.aristas{transition:opacity .25s}
+svg.red g.arista{cursor:pointer}
+svg.red g.arista path.hit{stroke:transparent;stroke-width:10;fill:none}
+svg.red g.arista:hover path.v,svg.red g.arista.sel path.v{stroke-width:3.4}
+svg.red g.arista.sel circle{stroke-width:2.5}
+svg.red g.arista text{font-size:12px;font-weight:600;text-anchor:middle}
+@media (max-width:900px){
+  html,body{height:auto} body{display:block}
+  main{display:block}
+  .izq{border-right:none;border-bottom:1px solid var(--linea);height:72vh}
+  .ficha{overflow:visible}
+}
+@media (prefers-reduced-motion:reduce){svg.red g.nodo,svg.red g.aristas,.pildora{transition:none}}
+header.barra .volver{display:block;font-size:12.5px;color:var(--teal);text-decoration:none;margin-bottom:2px}
+header.barra .volver:hover{text-decoration:underline}
+header.barra .descarga{font-size:13px;color:var(--teal);white-space:nowrap}
+header.barra .buscador{margin-left:0}
+header.barra .descarga{margin-left:auto}
+</style>
+</head>
+<body>
+<header class="barra">
+  <div>
+    <a class="volver" href="#" onclick="window.parent.postMessage({type:'navigate-tab',tab:'project'},'*');return false;">← El proyecto · Salud Metabólica</a>
+    <h1>Red de factores de la salud metabólica</h1>
+    <div class="sub" id="resumen"></div>
+  </div>
+  <a class="descarga" href="./base.xlsx" title="Nodos, relaciones, evidencia y menciones en un libro de Excel">Descargar la base (Excel)</a>
+  <div class="buscador">
+    <input id="buscar" type="search" placeholder="Buscar un factor (español o inglés)" autocomplete="off" aria-label="Buscar un factor">
+    <ul id="sugerencias" hidden></ul>
+  </div>
+</header>
+<main>
+  <section class="izq" aria-label="Red">
+    <div class="pestanas" role="tablist">
+      <button type="button" id="inicio" class="inicio" title="Volver al inicio: la red completa, sin nada seleccionado">⌂ Inicio</button>
+      <button role="tab" id="tabTodo" aria-selected="true">Red</button>
+      <button role="tab" id="tabMapa" aria-selected="false">Mapa</button>
+      <button role="tab" id="tabRed" aria-selected="false">Vecindario</button>
+      <span class="rastro" id="rastro"></span>
+    </div>
+    <div class="lienzo" id="lienzo"></div>
+    <div class="leyenda" id="leyenda" aria-label="Tipos de relación (marcar para mostrar)"></div>
+  </section>
+  <section class="der" aria-label="Detalle">
+    <form class="preguntar" id="formPregunta">
+      <label for="pregunta" id="rotuloPregunta">Pregunta con tus propias palabras</label>
+      <div class="fila">
+        <input id="pregunta" maxlength="400" placeholder="Por ejemplo: ¿qué se sabe del plomo y la presión arterial?" autocomplete="off">
+        <button type="submit">Preguntar</button>
+      </div>
+      <div class="ejemplos" id="ejemplos"></div>
+    </form>
+    <div class="ficha" id="ficha" tabindex="-1"></div>
+  </section>
+</main>
+<script>window.RED_CONFIG={datosUrl:"../red",apiPreguntas:"./preguntar",csrf:""};</script>
+<script>
+/* Configuración: al integrar en Django, definir window.RED_CONFIG antes de este script.
+   datosUrl: de dónde leer red.json si no viene incrustado. apiPreguntas: URL del servicio de preguntas. */
+const CONFIG=Object.assign({datosUrl:"datos/red.json",apiPreguntas:""},window.RED_CONFIG||{});
+const DATOS_INCRUSTADOS=null;   /* en el sitio los datos llegan de CONFIG.datosUrl (apps/saludmetabolica/data/red.json) */
+const COL={GEN:"#6B4FA0",MOL:"#3566B0",MIC:"#1C8A8A",FIS:"#2E8B57",CLI:"#1F2D33",CON:"#7A8B1F",PSI:"#B7791F",AMB:"#8C5A2B",VID:"#B2477A",SOC:"#C2452D",ENT:"#D9772B",SAL:"#5D6D7E",POL:"#8E2C48"};
+const EST={ // estilo de línea por grado de evidencia
+  CE:{c:"#0E5A6B",w:2.8,d:"",f:1}, CQ:{c:"#0E5A6B",w:1.7,d:"",f:1}, LO:{c:"#4C5C60",w:1.3,d:"",f:1},
+  AS:{c:"#7C8B8E",w:1.2,d:"6 4",f:0}, ME:{c:"#7C8B8E",w:1.5,d:"1.5 4",f:1}, MO:{c:"#B7791F",w:1.4,d:"8 3 2 3",f:1},
+  HI:{c:"#A9B4B6",w:1.1,d:"3 5",f:1}, DE:{c:"#A9B4B6",w:1,d:"",f:0}, CO:{c:"#C3CCCD",w:1,d:"1 3",f:0}};
+const ORDEN=["CE","CQ","LO","ME","MO","AS","HI","DE","CO"];
+const SG={"+":"+","-":"−","±":"±","0":""};
+const SGT={"+":"aumenta","-":"reduce","±":"modifica (depende del contexto)","0":"se relaciona con"};
+let D,N={},A={},G={},CAT={},ESC={},vec={};
+const S={modo:"mapa",centro:null,sel:null,ver:new Set(ORDEN),abiertas:new Set()};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const plano=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+const el=(t,a={},h)=>{const e=document.createElementNS("http://www.w3.org/2000/svg",t);for(const k in a)e.setAttribute(k,a[k]);if(h!=null)e.textContent=h;return e};
+
+async function inicio(){
+  D=DATOS_INCRUSTADOS||await (await fetch(CONFIG.datosUrl)).json();
+  D.nodos.forEach(n=>{N[n.id]=n;vec[n.id]=[]});
+  D.aristas.forEach(a=>{A[a.id]=a;vec[a.o].push(a);vec[a.d].push(a)});
+  D.grados.forEach(g=>G[g.id]=g); D.categorias.forEach(c=>CAT[c.id]=c); D.escalas.forEach(e=>ESC[e.id]=e);
+  $("#resumen").textContent=`${D.meta.nodos} factores, ${D.meta.relaciones_curadas} relaciones curadas y ${D.meta.co_menciones} co-menciones, a partir de ${D.meta.articulos_con_texto} artículos con texto completo`;
+  leyenda(); buscador();
+  $("#inicio").onclick=()=>{$("#pregunta").value="";$("#buscar").value="";S.abiertas.clear();ir({modo:"todo",sel:null,centro:null})};
+  $("#tabMapa").onclick=()=>ir({modo:"mapa"}); $("#tabTodo").onclick=()=>ir({modo:"todo"}); $("#tabRed").onclick=()=>ir({modo:"red",centro:S.centro||"salud_metabolica"});
+  $("#formPregunta").onsubmit=preguntar;
+  $("#rotuloPregunta").innerHTML=CONFIG.apiPreguntas?"Pregunta con tus propias palabras <small>responde un modelo de lenguaje, con las fuentes de la red</small>":"Busca con tus propias palabras <small>encuentra los factores y relaciones que mencionas</small>";
+  $("#ejemplos").innerHTML="Prueba: "+["¿El consumo de bebidas azucaradas causa diabetes tipo 2?","¿Qué tiene que ver el nivel socioeconómico con la resistencia a la insulina?","¿Qué se sabe del plomo y la presión arterial?"].map(q=>`<button type="button">${esc(q)}</button>`).join("");
+  $("#ejemplos").onclick=e=>{const b=e.target.closest("button");if(b){$("#pregunta").value=b.textContent;$("#formPregunta").requestSubmit()}};
+  window.addEventListener("hashchange",deHash); window.addEventListener("resize",()=>{if(S.modo==="red")pintaRed();else if(S.modo==="todo")pintaTodo()});
+  deHash();
+}
+function deHash(){
+  const h=new URLSearchParams(location.hash.slice(1));
+  if(h.get("v")==="todo"){const n=h.get("n"),r=h.get("r");Object.assign(S,{modo:"todo",sel:r&&A[r]?{t:"r",id:r}:n&&N[n]?{t:"n",id:n}:null});if(n&&N[n])S.centro=n}
+  else if(h.get("r")&&A[h.get("r")]){const a=A[h.get("r")];Object.assign(S,{modo:"red",centro:h.get("c")&&N[h.get("c")]?h.get("c"):a.d,sel:{t:"r",id:a.id}})}
+  else if(h.get("n")&&N[h.get("n")]){Object.assign(S,{modo:h.get("v")==="mapa"?"mapa":"red",centro:h.get("n"),sel:{t:"n",id:h.get("n")}})}
+  else Object.assign(S,{modo:h.get("v")==="mapa"?"mapa":"todo",sel:null});
+  pinta();
+}
+function ir(c){
+  Object.assign(S,c);
+  let h="";
+  if(S.sel&&S.sel.t==="r")h=`r=${S.sel.id}&c=${S.centro}`; else if(S.sel&&S.sel.t==="n")h=`n=${S.sel.id}`+(S.modo==="mapa"?"&v=mapa":"");
+  else if(S.modo==="red")h=`n=${S.centro}`;
+  if(S.modo==="mapa"&&!S.sel)h="v=mapa";
+  if(S.modo==="todo")h=(S.sel?"v=todo":"")+(S.sel&&S.sel.t==="n"?"&n="+S.sel.id:S.sel&&S.sel.t==="r"?"&r="+S.sel.id:"");
+  if(S.modo==="red"&&!S.sel)S.sel={t:"n",id:S.centro};
+  if("#"+h!==(location.hash||"#")){history.pushState(null,"",h?"#"+h:location.pathname+location.search)}
+  pinta();
+}
+function pinta(){
+  $("#tabMapa").setAttribute("aria-selected",S.modo==="mapa"); $("#tabRed").setAttribute("aria-selected",S.modo==="red"); $("#tabTodo").setAttribute("aria-selected",S.modo==="todo");
+  if(S.modo==="mapa")pintaMapa(); else if(S.modo==="todo")pintaTodo(); else pintaRed();
+  if(!S.sel)fichaInicio(); else if(S.sel.t==="n")fichaNodo(S.sel.id); else if(S.sel.t==="r")fichaArista(S.sel.id);
+}
+function visible(a){return S.ver.has(a.grado)}
+function leyenda(){
+  $("#leyenda").innerHTML=ORDEN.map(g=>{const e=EST[g];return `<label title="${esc(G[g].descripcion)}"><input type="checkbox" data-g="${g}" checked>
+  <svg width="34" height="10"><line x1="1" y1="5" x2="${e.f?26:33}" y2="5" stroke="${e.c}" stroke-width="${e.w}" stroke-dasharray="${e.d}"/>${e.f?`<path d="M25 1.5 L33 5 L25 8.5z" fill="${e.c}"/>`:""}</svg>${esc(G[g].nombre)}</label>`}).join("");
+  $("#leyenda").onchange=e=>{const g=e.target.dataset.g;e.target.checked?S.ver.add(g):S.ver.delete(g);pinta()};
+}
+/* ---------- mapa ---------- */
+function pintaMapa(){
+  $("#rastro").textContent="Filas: nivel de organización. Columnas: escala de tiempo. Pasa el cursor sobre un factor para ver sus relaciones";
+  let h=`<table class="mapa" id="mapa"><thead><tr><th class="cat">Nivel de organización</th>${D.escalas.map(e=>`<th>${esc(e.nombre)}</th>`).join("")}</tr></thead><tbody>`;
+  for(const c of D.categorias){
+    h+=`<tr><th class="cat"><i style="background:${COL[c.id]}"></i>${esc(c.nombre)}</th>`;
+    for(const e of D.escalas){
+      const ns=D.nodos.filter(n=>n.cat===c.id&&n.esc===e.id).sort((a,b)=>b.n_art-a.n_art);
+      h+=`<td>${ns.map(n=>`<button class="pildora${S.sel&&S.sel.id===n.id?" sel":""}" style="--c:${COL[c.id]}" data-n="${n.id}">${esc(n.nombre)}</button>`).join("")}</td>`;
+    }
+    h+="</tr>";
+  }
+  $("#lienzo").innerHTML=h+"</tbody></table>";
+  const m=$("#mapa");
+  const foco=id=>{m.classList.toggle("foco",!!id);m.querySelectorAll(".pildora").forEach(p=>p.classList.remove("yo","rc","ro"));if(!id)return;
+    const p=m.querySelector(`[data-n="${id}"]`);p&&p.classList.add("yo");
+    vec[id].filter(visible).forEach(a=>{const o=a.o===id?a.d:a.o;const q=m.querySelector(`[data-n="${o}"]`);if(q)q.classList.add(G[a.grado].causal?"rc":"ro")})};
+  m.addEventListener("mouseover",e=>{const p=e.target.closest(".pildora");foco(p?p.dataset.n:null)});
+  m.addEventListener("focusin",e=>{const p=e.target.closest(".pildora");foco(p?p.dataset.n:null)});
+  m.addEventListener("mouseleave",()=>foco(null));
+  m.addEventListener("click",e=>{const p=e.target.closest(".pildora");if(p)ir({modo:"red",centro:p.dataset.n,sel:{t:"n",id:p.dataset.n}})});
+}
+/* ---------- red completa ----------
+   Cada factor del mapa es un nodo (color = nivel de organización, tamaño = número de relaciones).
+   Las seis escalas de tiempo son nodos aparte, unidos a los factores que cambian en esa escala.
+   La disposición se calcula una vez con un modelo de fuerzas sencillo (resortes + repulsión). */
+let LAY=null;
+function disponer(){
+  if(LAY)return LAY;
+  const ns=[],ix={},K=D.escalas.length,R=300;
+  D.escalas.forEach((e,i)=>{const a=2*Math.PI*i/K-Math.PI/2;ns.push({id:"esc:"+e.id,esc:1,x:Math.cos(a)*R,y:Math.sin(a)*R})});
+  D.nodos.forEach((n,i)=>{const k=D.escalas.findIndex(e=>e.id===n.esc),a=2*Math.PI*k/K-Math.PI/2,j=(i*2654435761%1000)/1000*6.2832,r=40+(i*40503%70);
+    ns.push({id:n.id,x:Math.cos(a)*R+Math.cos(j)*r,y:Math.sin(a)*R+Math.sin(j)*r})});
+  ns.forEach((n,i)=>ix[n.id]=i);
+  const ls=[];D.nodos.forEach(n=>ls.push([ix[n.id],ix["esc:"+n.esc],110,.035]));
+  D.aristas.forEach(a=>{if(a.grado!=="CO")ls.push([ix[a.o],ix[a.d],150,.006])});
+  const T=460;
+  for(let it=0;it<T;it++){const t=1-it/T,f=ns.map(()=>[0,0]);
+    for(let i=0;i<ns.length;i++)for(let j=i+1;j<ns.length;j++){let dx=ns[i].x-ns[j].x,dy=ns[i].y-ns[j].y;const d2=dx*dx+dy*dy+.01,q=(ns[i].esc&&ns[j].esc?60000:ns[i].esc||ns[j].esc?16000:9000)/d2;dx*=q;dy*=q;f[i][0]+=dx;f[i][1]+=dy;f[j][0]-=dx;f[j][1]-=dy}
+    ls.forEach(([a,b,l,k])=>{const dx=ns[b].x-ns[a].x,dy=ns[b].y-ns[a].y,d=Math.hypot(dx,dy)||1,q=k*(d-l)/d;f[a][0]+=dx*q;f[a][1]+=dy*q;f[b][0]-=dx*q;f[b][1]-=dy*q});
+    ns.forEach((n,i)=>{f[i][0]-=n.x*.003;f[i][1]-=n.y*.003;const m=Math.hypot(f[i][0],f[i][1])||1,c=Math.min(m,22*t+.5);n.x+=f[i][0]/m*c;n.y+=f[i][1]/m*c});
+  }
+  const xs=ns.map(n=>n.x),ys=ns.map(n=>n.y),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  LAY={};ns.forEach(n=>LAY[n.id]={x:(n.x-x0)/(x1-x0),y:(n.y-y0)/(y1-y0)});
+  return LAY;
+}
+function pintaTodo(){
+  const L=$("#lienzo"),P=disponer();
+  $("#rastro").textContent="Color: nivel de organización. Recuadros: escalas de tiempo. Clic en un factor o en una línea: su ficha; doble clic en un factor: su vecindario";
+  L.innerHTML=`<div class="niveles" aria-label="Niveles de organización">${D.categorias.map(c=>`<span data-c="${c.id}"><i style="background:${COL[c.id]}"></i>${esc(c.nombre)}</span>`).join("")}</div>`;
+  const W=Math.max(L.clientWidth,560),H=Math.max(L.clientHeight-L.firstChild.offsetHeight-6,440),mx=78,my=30;
+  const X=id=>mx+P[id].x*(W-2*mx),Y=id=>my+P[id].y*(H-2*my);
+  const gr={};D.nodos.forEach(n=>gr[n.id]=vec[n.id].filter(a=>a.grado!=="CO").length);
+  const rad=id=>4.5+1.7*Math.sqrt(gr[id]);
+  const altos=new Set(D.nodos.slice().sort((a,b)=>gr[b.id]-gr[a.id]).slice(0,9).map(n=>n.id));
+  const svg=el("svg",{class:"todo",width:W,height:H,viewBox:`0 0 ${W} ${H}`});
+  svg.innerHTML=`<defs><marker id="tf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 1 L10 5 L0 9z" fill="#0E5A6B"/></marker></defs>`;
+  const gE=el("g",{class:"esc"}),gA=el("g",{class:"aristas"}),gH=el("g",{class:"toque"}),gN=el("g",{class:"nodos"}),gT=el("g",{class:"rotulos"});
+  D.nodos.forEach(n=>gE.appendChild(el("line",{x1:X(n.id),y1:Y(n.id),x2:X("esc:"+n.esc),y2:Y("esc:"+n.esc),"data-o":n.id,"data-e":n.esc})));
+  D.aristas.filter(a=>a.grado!=="CO"&&visible(a)).sort((a,b)=>ORDEN.indexOf(b.grado)-ORDEN.indexOf(a.grado)).forEach(a=>{const e=EST[a.grado],c=G[a.grado].causal;
+    const x1=X(a.o),y1=Y(a.o),x2=X(a.d),y2=Y(a.d),d=Math.hypot(x2-x1,y2-y1)||1,k=(d-rad(a.d)-2)/d;
+    gA.appendChild(el("line",Object.assign({x1,y1,x2:x1+(x2-x1)*k,y2:y1+(y2-y1)*k,stroke:e.c,"stroke-width":e.w*.62,"data-o":a.o,"data-d":a.d,"data-r":a.id},e.d?{"stroke-dasharray":e.d}:{},c?{"marker-end":"url(#tf)",class:"causal"}:{})));
+    const hit=el("line",{class:"hit",x1,y1,x2,y2,"data-r":a.id});hit.appendChild(el("title",{},`${N[a.o].nombre} → ${N[a.d].nombre} · ${G[a.grado].nombre}`));gH.appendChild(hit)});
+  D.nodos.forEach(n=>{const c=el("circle",{class:"f",cx:X(n.id),cy:Y(n.id),r:rad(n.id),fill:COL[n.cat],"data-n":n.id,"data-c":n.cat,tabindex:0,role:"button","aria-label":n.nombre});
+    c.appendChild(el("title",{},`${n.nombre} · ${CAT[n.cat].nombre} · ${gr[n.id]} relaciones`));gN.appendChild(c);
+    const der=P[n.id].x<.82;gT.appendChild(el("text",{x:X(n.id)+(der?1:-1)*(rad(n.id)+4),y:Y(n.id)+4,"text-anchor":der?"start":"end","data-n":n.id,class:altos.has(n.id)?"ver":""},n.nombre))});
+  D.escalas.forEach(e=>{const id="esc:"+e.id,ls=parte(e.nombre,15),w=Math.max(...ls.map(t=>t.length))*6.6+18,h=ls.length*14+10;
+    const g=el("g",{class:"escala","data-e":e.id,transform:`translate(${X(id)-w/2},${Y(id)-h/2})`});g.appendChild(el("rect",{width:w,height:h,rx:5}));
+    ls.forEach((t,i)=>g.appendChild(el("text",{x:w/2,y:15+i*14,"text-anchor":"middle"},t)));
+    g.appendChild(el("title",{},`Escala de tiempo: ${e.nombre}. ${D.nodos.filter(n=>n.esc===e.id).length} factores`));gN.appendChild(g)});
+  svg.append(gE,gA,gH,gN,gT);
+  L.appendChild(svg);
+  const todos=[...svg.querySelectorAll("circle.f,g.aristas line,g.esc line,g.rotulos text,g.escala")];
+  // Resaltar = marcar lo que importa (aro en el nodo, vecinos con borde, sus líneas más gruesas y sus nombres);
+  // el resto de la red apenas se atenúa.
+  const foco=(f,yo)=>{svg.classList.toggle("foco",!!f);todos.forEach(x=>x.classList.remove("on","yo"));if(!f)return;
+    todos.forEach(x=>{if(f(x))x.classList.add("on");if(yo&&yo(x))x.classList.add("yo")})};
+  const deNodo=id=>{const vs=new Set([id]);vec[id].filter(a=>a.grado!=="CO"&&visible(a)).forEach(a=>{vs.add(a.o);vs.add(a.d)});
+    return x=>{const d=x.dataset;if(x.matches("g.aristas line"))return d.o===id||d.d===id;if(x.matches("g.esc line"))return d.o===id;if(x.matches("g.escala"))return d.e===N[id].esc;return vs.has(d.n)}};
+  const deArista=a=>x=>x.matches("g.aristas line")?x.dataset.r===a.id:x.matches("circle.f,g.rotulos text")?(x.dataset.n===a.o||x.dataset.n===a.d):false;
+  const nodo=id=>foco(deNodo(id),x=>x.matches("circle.f")&&x.dataset.n===id), arista=a=>foco(deArista(a),x=>x.matches("g.aristas line")&&x.dataset.r===a.id);
+  const base=()=>{if(S.sel&&S.sel.t==="n"&&N[S.sel.id])nodo(S.sel.id);else if(S.sel&&S.sel.t==="r"&&A[S.sel.id])arista(A[S.sel.id]);else foco(null)};
+  svg.addEventListener("mouseover",e=>{const c=e.target.closest("circle.f"),g=e.target.closest("g.escala"),l=e.target.closest("line.hit");
+    if(c)nodo(c.dataset.n);else if(l)arista(A[l.dataset.r]);
+    else if(g){const k=g.dataset.e;foco(x=>x.matches("g.aristas line")?false:x.dataset.e===k||(x.dataset.n&&N[x.dataset.n].esc===k))}});
+  svg.addEventListener("mouseout",e=>{if(e.target.closest("circle.f,g.escala,line.hit"))base()});
+  svg.addEventListener("click",e=>{const c=e.target.closest("circle.f"),l=e.target.closest("line.hit");
+    if(c)ir({modo:"todo",centro:c.dataset.n,sel:{t:"n",id:c.dataset.n}});else if(l)ir({modo:"todo",sel:{t:"r",id:l.dataset.r}})});
+  svg.addEventListener("dblclick",e=>{const c=e.target.closest("circle.f");if(c)ir({modo:"red",centro:c.dataset.n,sel:{t:"n",id:c.dataset.n}})});
+  svg.addEventListener("keydown",e=>{const c=e.target.closest("circle.f");if(c&&e.key==="Enter")ir({modo:"todo",centro:c.dataset.n,sel:{t:"n",id:c.dataset.n}})});
+  const niv=L.querySelector(".niveles");
+  niv.addEventListener("mouseover",e=>{const s=e.target.closest("span[data-c]");if(s)foco(x=>x.matches("circle.f,g.rotulos text")&&N[x.dataset.n].cat===s.dataset.c)});
+  niv.addEventListener("mouseleave",base);
+  base();
+}
+/* ---------- vecindario ---------- */
+function parte(t,max){const p=t.split(" ");const l=[""];for(const w of p){if((l[l.length-1]+" "+w).trim().length>max&&l.length<2)l.push(w);else l[l.length-1]=(l[l.length-1]+" "+w).trim()}
+  if(l[l.length-1].length>max+2)l[l.length-1]=l[l.length-1].slice(0,max)+"…";return l}
+let grupos={};
+function pintaRed(){
+  const c=S.centro, L=$("#lienzo"); if(!N[c])return;
+  $("#rastro").innerHTML=`Centro: <strong>${esc(N[c].nombre)}</strong> · a la izquierda lo que influye en él, a la derecha aquello en lo que influye`;
+  let svg=L.querySelector("svg.red");
+  if(!svg){L.innerHTML="";svg=el("svg",{class:"red"});svg.innerHTML=`<defs>${[...new Set(Object.values(EST).map(e=>e.c))].map(k=>`<marker id="m${k.slice(1)}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9z" fill="${k}"/></marker>`).join("")}</defs><g class="aristas"></g><g class="nodos"></g>`;L.appendChild(svg);grupos={}}
+  const W=Math.max(L.clientWidth,560), alto=Math.max(L.clientHeight,420);
+  const w=Math.min(200,Math.max(150,W*0.27)), h=38, paso=h+8, cw=Math.min(210,W*0.3), ch=58;
+  const rk=a=>ORDEN.indexOf(a.grado)*1000-a.n_art;
+  const vs=vec[c].filter(visible);
+  const ent=vs.filter(a=>a.d===c&&a.grado!=="CO").sort((a,b)=>rk(a)-rk(b));
+  const sal=vs.filter(a=>a.o===c&&a.grado!=="CO").sort((a,b)=>rk(a)-rk(b));
+  const com=vs.filter(a=>a.grado==="CO");
+  const cabe=Math.max(5,Math.floor((alto-70-(com.length?70:0))/paso));
+  const corta=(l,k)=>S.abiertas.has(c+k)||l.length<=cabe?[l,0]:[l.slice(0,cabe-1),l.length-cabe+1];
+  const [e1,eMas]=corta(ent,"e"),[s1,sMas]=corta(sal,"s");
+  const filas=Math.max(e1.length+(eMas?1:0),s1.length+(sMas?1:0),3);
+  const altoCol=filas*paso, y0=44, cy=Math.max(y0+altoCol/2,Math.min(alto/2-20,300));
+  const porFila=Math.max(1,Math.floor((W-24)/(w+8))), yCo=Math.max(y0+altoCol,cy+ch/2+40)+46;
+  const H=Math.max(alto-4, yCo+(com.length?Math.ceil(com.length/porFila)*paso+10:0));
+  svg.setAttribute("width",W);svg.setAttribute("height",H);svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+  const pos={},cajas=[]; // id -> {x,y,w,h}
+  pos[c]={x:W/2-cw/2,y:cy-ch/2,w:cw,h:ch,centro:1};
+  const col=(lista,mas,x,k)=>{const n=lista.length+(mas?1:0);const ini=cy-(n*paso-8)/2;
+    lista.forEach((a,i)=>{const o=a.o===c?a.d:a.o;pos[o]={x,y:ini+i*paso,w,h,a}});
+    if(mas)cajas.push({k,x,y:ini+lista.length*paso,w,h,mas})};
+  col(e1,eMas,12,"e"); col(s1,sMas,W-12-w,"s");
+  com.forEach((a,i)=>{const o=a.o===c?a.d:a.o;if(pos[o])return;const f=Math.floor(i/porFila),k=i%porFila,n=Math.min(porFila,com.length-f*porFila);
+    pos[o]={x:W/2-(n*(w+8)-8)/2+k*(w+8),y:yCo+f*paso,w,h,a,abajo:1}});
+  // nodos (se reutilizan para que se deslicen)
+  const gN=svg.querySelector("g.nodos"), vivos=new Set(Object.keys(pos));
+  for(const id in grupos)if(!vivos.has(id)){grupos[id].remove();delete grupos[id]}
+  gN.querySelectorAll("g.mas,text.col").forEach(x=>x.remove());
+  for(const id in pos){const p=pos[id];let g=grupos[id];
+    if(!g){g=el("g",{class:"nodo",tabindex:0,role:"button"});g.style.opacity=0;gN.appendChild(g);grupos[id]=g;
+      g.addEventListener("click",()=>ir({centro:id,sel:{t:"n",id}}));g.addEventListener("keydown",e=>{if(e.key==="Enter")ir({centro:id,sel:{t:"n",id}})});
+      requestAnimationFrame(()=>g.style.opacity=1)}
+    g.classList.toggle("centro",!!p.centro);g.setAttribute("aria-label",N[id].nombre);
+    g.innerHTML="";g.appendChild(el("rect",{class:"caja",width:p.w,height:p.h,rx:6}));
+    if(!p.centro)g.appendChild(el("rect",{width:5,height:p.h,rx:2,fill:COL[N[id].cat]}));
+    const ls=parte(N[id].nombre,Math.floor((p.w-18)/6.6));
+    ls.forEach((t,i)=>g.appendChild(el("text",{x:p.centro?p.w/2:13,y:p.h/2+4.5+(i-(ls.length-1)/2)*15,"text-anchor":p.centro?"middle":"start","font-weight":p.centro?600:400},t)));
+    g.style.transform=`translate(${p.x}px,${p.y}px)`;
+  }
+  cajas.forEach(b=>{const g=el("g",{class:"nodo mas",tabindex:0,role:"button"});g.style.transform=`translate(${b.x}px,${b.y}px)`;
+    g.appendChild(el("rect",{class:"caja",width:b.w,height:b.h,rx:6}));g.appendChild(el("text",{x:b.w/2,y:b.h/2+4.5,"text-anchor":"middle"},`+ ${b.mas} más`));
+    g.addEventListener("click",()=>{S.abiertas.add(c+b.k);pintaRed()});gN.appendChild(g)});
+  if(ent.length)gN.appendChild(el("text",{class:"col",x:12,y:24},`Influyen en este factor (${ent.length})`));
+  if(sal.length)gN.appendChild(el("text",{class:"col",x:W-12,y:24,"text-anchor":"end"},`Este factor influye en (${sal.length})`));
+  if(com.length)gN.appendChild(el("text",{class:"col",x:12,y:yCo-12},`Co-menciones sin curar (${com.length})`));
+  if(!ent.length&&!sal.length&&!com.length)gN.appendChild(el("text",{class:"col",x:W/2,y:cy+ch,"text-anchor":"middle"},"Sin relaciones con los tipos marcados abajo"));
+  // aristas
+  const gA=svg.querySelector("g.aristas");gA.style.opacity=0;gA.innerHTML="";
+  const P=pos[c],ins=[];const bz=(a,b,c2,d2,u)=>{const v=1-u;return v*v*v*a+3*v*v*u*b+3*v*u*u*c2+u*u*u*d2};
+  for(const id in pos){const p=pos[id];if(p.centro)continue;const a=p.a,e=EST[a.grado];let d,mx,my;
+    if(p.abajo){const x1=P.x+P.w/2,y1=P.y+P.h,x2=p.x+p.w/2,y2=p.y;d=`M${x1} ${y1} C${x1} ${y1+40},${x2} ${y2-40},${x2} ${y2}`;mx=bz(x1,x1,x2,x2,.72);my=bz(y1,y1+40,y2-40,y2,.72)}
+    else{const izq=p.x<P.x;const x1=izq?p.x+p.w:P.x+P.w,y1=izq?p.y+p.h/2:P.y+P.h/2,x2=izq?P.x:p.x,y2=izq?P.y+P.h/2:p.y+p.h/2;
+      const k=(x2-x1)*0.5;d=`M${x1} ${y1} C${x1+k} ${y1},${x2-k} ${y2},${x2} ${y2}`;const u=izq?.2:.78;mx=bz(x1,x1+k,x2-k,x2,u);my=bz(y1,y1,y2,y2,u)}
+    const g=el("g",{class:"arista"+(S.sel&&S.sel.id===a.id?" sel":""),tabindex:0,role:"button","aria-label":`Relación entre ${N[a.o].nombre} y ${N[a.d].nombre}`});
+    const at={class:"v",d,fill:"none",stroke:e.c,"stroke-width":e.w,"stroke-dasharray":e.d};
+    if(e.f){at["marker-end"]=`url(#m${e.c.slice(1)})`;if(a.bidir)at["marker-start"]=`url(#m${e.c.slice(1)})`}
+    g.appendChild(el("path",at));g.appendChild(el("path",{class:"hit",d}));
+    const abre=()=>ir({sel:{t:"r",id:a.id}});g.addEventListener("click",abre);g.addEventListener("keydown",ev=>{if(ev.key==="Enter")abre()});
+    gA.appendChild(g);
+    const b=el("g",{class:"arista insignia"+(S.sel&&S.sel.id===a.id?" sel":"")});b.appendChild(el("circle",{cx:mx,cy:my,r:8.5,fill:"#fff",stroke:e.c,"stroke-width":1.3}));b.appendChild(el("text",{x:mx,y:my+4},SG[a.signo]||"·"));b.addEventListener("click",abre);ins.push(b)}
+  ins.forEach(b=>gA.appendChild(b));
+  setTimeout(()=>gA.style.opacity=1,260);
+}
+/* ---------- fichas ---------- */
+function ref(b,extra){const x=D.articulos[b];if(!x)return `<li><span class="id">${b}</span></li>`;
+  const doi=x.doi&&x.doi.startsWith("10.")?` · <a href="https://doi.org/${esc(x.doi)}" target="_blank" rel="noopener">doi</a>`:"";
+  return `<li><div class="t"><span class="id">${b}</span>${esc(x.t)}</div><div class="m">${esc(x.pa)}${x.a.includes(",")||x.a.includes(";")?" et al.":""} · ${esc(x.r)} (${x.y||"s. f."})${doi}${x.c!=null?` · ${x.c} citas`:""}</div>
+  <div class="tags">${extra||""}${x.met.map(m=>`<span>${esc(m)}</span>`).join("")}${x.pdf?"":'<span class="falta">Sin texto completo en la biblioteca</span>'}</div></li>`}
+const pags=p=>p&&p.length?`<span>pp. ${p.join(", ")}</span>`:"";
+function filaRel(a,yo){const o=a.o===yo?a.d:a.o,sale=a.o===yo;
+  return `<li data-r="${a.id}"><span class="sg">${SG[a.signo]||"·"}</span><span>${esc(N[o].nombre)} <span class="n">${a.n_art?`· ${a.n_art} art.`:"· sin artículos en la biblioteca"}</span></span><span class="g${G[a.grado].causal?" c":""}">${esc(G[a.grado].nombre)}</span></li>`}
+function fichaNodo(id){const n=N[id],F=$("#ficha");
+  const vs=vec[id].filter(visible),ent=vs.filter(a=>a.d===id&&a.grado!=="CO"),sal=vs.filter(a=>a.o===id&&a.grado!=="CO"),com=vs.filter(a=>a.grado==="CO");
+  const rk=(a,b)=>ORDEN.indexOf(a.grado)-ORDEN.indexOf(b.grado)||b.n_art-a.n_art;
+  F.innerHTML=`<h2>${esc(n.nombre)}</h2><p class="en">${esc(n.name)}</p>
+  <div class="chips"><span class="chip"><i style="background:${COL[n.cat]}"></i>${esc(CAT[n.cat].nombre)}</span><span class="chip">Escala: ${esc(ESC[n.esc].nombre.toLowerCase())}</span><span class="chip">${n.n_art} artículos lo tratan</span></div>
+  <h3>Definición de trabajo</h3><p class="def">${esc(n.definicion)}</p>
+  ${(t=>t.length?`<p class="vacio" style="font-size:13px">Algunos términos con los que se localiza en los textos: ${t.map(esc).join(", ")}</p>`:"")(n.terminos.filter(x=>/^[\wáéíóúñ .\-]{4,}$/i.test(x)))}
+  ${n.defs.length?`<h3>Dónde lo definen o caracterizan los artículos</h3><p>${n.defs.map(d=>`<button class="cita" data-b="${d[0]}">${d[0]} p. ${d[1].join(", ")}</button>`).join(" ")}</p>`:""}
+  ${S.modo!=="red"||S.modo!=="mapa"?`<p style="display:flex;gap:8px;flex-wrap:wrap">${S.modo!=="red"?`<button class="btn" id="verVec">Ver su vecindario</button>`:""}${S.modo!=="mapa"?`<button class="btn" style="background:#fff;color:var(--teal)" id="verMapa">Ver en el mapa</button>`:""}${S.modo!=="todo"?`<button class="btn" style="background:#fff;color:var(--teal)" id="verTodo">Ver en la red</button>`:""}</p>`:""}
+  ${ent.length?`<h3>Factores que influyen en él (${ent.length})</h3><ul class="rel">${ent.sort(rk).map(a=>filaRel(a,id)).join("")}</ul>`:""}
+  ${sal.length?`<h3>Factores en los que influye (${sal.length})</h3><ul class="rel">${sal.sort(rk).map(a=>filaRel(a,id)).join("")}</ul>`:""}
+  ${com.length?`<h3>Co-menciones frecuentes sin curar (${com.length})</h3><ul class="rel">${com.map(a=>filaRel(a,id)).join("")}</ul>`:""}
+  <h3>Artículos de la biblioteca que lo tratan${n.n_art>n.arts.length?` (los ${n.arts.length} con más menciones de ${n.n_art})`:""}</h3>
+  ${n.arts.length?`<ul class="arts">${n.arts.map(x=>ref(x[0],`<span>${x[1]} menciones</span>${pags(x[2])}`)).join("")}</ul>`:'<p class="vacio">Ningún artículo de la biblioteca lo trata todavía. Es un hueco a cubrir.</p>'}`;
+  F.scrollTop=0; enlaza(F);
+}
+function fichaArista(id){const a=A[id],g=G[a.grado],F=$("#ficha"),o=N[a.o],d=N[a.d];
+  const fl=a.grado==="CO"||!EST[a.grado].f?"—":(a.bidir?"⇄":"→");
+  const tot=Object.values(a.disenos).reduce((x,y)=>Math.max(x,y),0);
+  const claves=new Set(a.claves), ap=a.apoyo.filter(x=>!claves.has(x[0])), apm=Object.fromEntries(a.apoyo.map(x=>[x[0],x]));
+  F.innerHTML=`<div class="par"><button data-n="${o.id}">${esc(o.nombre)}</button><span class="fl">${fl}</span><button data-n="${d.id}">${esc(d.nombre)}</button></div>
+  <div class="chips"><span class="chip${g.causal?" causal":""}">${esc(g.nombre)}</span>${SG[a.signo]?`<span class="chip">Signo ${SG[a.signo]}: ${SGT[a.signo]}</span>`:""}${a.bidir?'<span class="chip">Bidireccional</span>':""}<span class="chip">${a.id}</span></div>
+  <p class="def">${esc(a.nota)}</p>
+  <h3>Qué significa este grado de evidencia</h3><p>${esc(g.descripcion)}</p>
+  ${a.grado==="CO"?"":`<div class="nota">El grado y la dirección son una primera propuesta, no un consenso. Corresponde a los especialistas del área confirmarla o corregirla.</div>`}
+  ${tot?`<h3>Diseños y métodos de los artículos que la sustentan</h3><div class="barras">${Object.entries(a.disenos).map(([k,v])=>`<span>${esc(k)}</span><div><div class="b" style="width:${Math.round(v/tot*100)}%"></div></div><span>${v}</span>`).join("")}</div>`:""}
+  ${a.claves.length?`<h3>Artículos clave</h3><ul class="arts">${a.claves.map(b=>ref(b,`<span class="clave">Clave</span>`+(apm[b]?`<span>${apm[b][1]} oraciones</span>${pags(apm[b][2])}`:""))).join("")}</ul>`:""}
+  <h3>Artículos de la biblioteca donde ambos factores aparecen relacionados${ap.length?` (${ap.length})`:""}</h3>
+  ${ap.length?`<ul class="arts">${ap.map(x=>ref(x[0],`<span>${x[1]} oraciones</span>${pags(x[2])}`)).join("")}</ul>`:`<p class="vacio">${a.claves.length?"Ninguno además de los artículos clave.":"Ninguno. La relación procede del conocimiento general del campo y no tiene todavía respaldo en la biblioteca: conviene añadir literatura."}</p>`}
+  <p class="vacio" style="font-size:13px">Los artículos se localizan de forma automática: oraciones que mencionan ambos factores junto con un verbo de relación, al menos dos por artículo. Las páginas indican dónde leer.</p>`;
+  F.scrollTop=0; enlaza(F);
+}
+function fichaInicio(){const F=$("#ficha");const cau=D.aristas.filter(a=>G[a.grado].causal).length;
+  F.innerHTML=`<h2>Cómo leer esta red</h2>
+  <p class="def">Cada círculo es un factor que la literatura reunida por el megaproyecto relaciona con la salud metabólica, desde variantes genéticas hasta políticas públicas. Cada línea es una relación entre dos factores.</p>
+  <p><strong>En la red</strong>, el color de un factor indica su nivel de organización (la clave está arriba del dibujo) y su tamaño, cuántas relaciones tiene. Los seis recuadros son las escalas de tiempo, de minutos a generaciones: cada factor está unido a la escala en la que cambia, y por eso los factores de una misma escala quedan cerca. Al pasar el cursor por un factor, una línea, un nivel o una escala se resalta lo que le corresponde.</p>
+  <p><strong>Clic</strong> en un factor o en una línea abre aquí su ficha, con los artículos que la sustentan y las páginas donde leer. <strong>Doble clic</strong> en un factor abre su vecindario: a la izquierda lo que influye en él, a la derecha aquello en lo que influye. La pestaña <em>Mapa</em> muestra los mismos factores en una tabla de nivel por escala, e <em>Inicio</em> regresa a esta vista.</p>
+  <p>El trazo de la línea indica qué tan sólido es el respaldo. Las líneas continuas de color petróleo con flecha (${cau} de ${D.meta.relaciones_curadas}) son las únicas con evidencia causal en humanos: ensayos, experimentos naturales o genética. Las demás son longitudinales, asociaciones, mecanismos, proyecciones o hipótesis, y así se rotulan; las casillas de abajo las muestran u ocultan.</p>
+  <p>${CONFIG.apiPreguntas?"<strong>También puedes preguntar con tus propias palabras</strong> en el recuadro de arriba: un modelo de lenguaje responde sólo con lo que la red contiene sobre los factores que menciones, cita los artículos y dice qué tan sólida es la evidencia.":"En el recuadro de arriba puedes escribir una pregunta: se muestran los factores y relaciones de la red que menciona."}</p>
+  <div class="nota">${esc(D.meta.aviso)}</div>
+  <h3>Por dónde empezar</h3>
+  <ul class="rel">${["salud_metabolica","resistencia_insulina","microbiota","ftalatos_bpa","impuesto_bebidas","nivel_socioeconomico","exposicion_prenatal","atencion_integral"].filter(x=>N[x]).map(x=>`<li data-n="${x}"><span class="sg" style="color:${COL[N[x].cat]}">■</span><span>${esc(N[x].nombre)}</span><span class="g">${vec[x].length} relaciones</span></li>`).join("")}</ul>
+  <h3>Factores sin artículos en la biblioteca</h3>
+  <p>${D.nodos.filter(n=>n.n_art<=1).map(n=>`<button class="enlace" data-n="${n.id}">${esc(n.nombre)}</button>`).join(", ")||"Ninguno."}</p>`;
+  enlaza(F);
+}
+function enlaza(F){
+  F.querySelectorAll("[data-r]").forEach(x=>x.onclick=()=>{const a=A[x.dataset.r];ir({modo:"red",centro:S.sel&&S.sel.t==="n"&&(a.o===S.sel.id||a.d===S.sel.id)?S.sel.id:a.d,sel:{t:"r",id:a.id}})});
+  F.querySelectorAll("[data-n]").forEach(x=>x.onclick=()=>ir({modo:"red",centro:x.dataset.n,sel:{t:"n",id:x.dataset.n}}));
+  F.querySelectorAll("[data-b]").forEach(x=>x.onclick=()=>{const li=[...F.querySelectorAll("ul.arts .id")].find(i=>i.textContent===x.dataset.b);if(li){li.scrollIntoView({behavior:"smooth",block:"center"})}else{muestraArticulo(x.dataset.b)}});
+  const v=F.querySelector("#verVec");if(v)v.onclick=()=>ir({modo:"red",centro:S.sel.id,sel:{t:"n",id:S.sel.id}});
+  const vm=F.querySelector("#verMapa");if(vm)vm.onclick=()=>ir({modo:"mapa",centro:S.sel.id,sel:{t:"n",id:S.sel.id}});
+  const vt=F.querySelector("#verTodo");if(vt)vt.onclick=()=>ir({modo:"todo",centro:S.sel.id,sel:{t:"n",id:S.sel.id}});
+}
+function muestraArticulo(b){let c=$("#artSuelto");if(!c){c=document.createElement("ul");c.id="artSuelto";c.className="arts";$("#ficha").appendChild(c)}c.innerHTML=ref(b);c.scrollIntoView({behavior:"smooth",block:"center"})}
+/* ---------- buscador ---------- */
+function buscador(){const inp=$("#buscar"),ul=$("#sugerencias");let act=-1,res=[];
+  const idx=D.nodos.map(n=>({n,t:plano(n.nombre+" "+n.name+" "+n.terminos.join(" "))}));
+  const pinta=()=>{ul.hidden=!res.length;ul.innerHTML=res.map((r,i)=>`<li class="${i===act?"activo":""}" data-n="${r.n.id}">${esc(r.n.nombre)} <small>${esc(r.n.name)}</small></li>`).join("")};
+  inp.oninput=()=>{const q=plano(inp.value.trim());act=-1;res=q.length<2?[]:idx.filter(x=>x.t.includes(q)).sort((a,b)=>plano(a.n.nombre).indexOf(q)-plano(b.n.nombre).indexOf(q)||b.n.n_art-a.n.n_art).slice(0,9);pinta()};
+  const elige=id=>{inp.value="";res=[];pinta();ir({modo:"red",centro:id,sel:{t:"n",id}})};
+  inp.onkeydown=e=>{if(e.key==="ArrowDown"){act=Math.min(act+1,res.length-1);pinta();e.preventDefault()}else if(e.key==="ArrowUp"){act=Math.max(act-1,0);pinta();e.preventDefault()}else if(e.key==="Enter"&&res.length){elige(res[Math.max(act,0)].n.id)}else if(e.key==="Escape"){res=[];pinta()}};
+  ul.onmousedown=e=>{const li=e.target.closest("li");if(li)elige(li.dataset.n)};
+  inp.onblur=()=>setTimeout(()=>{res=[];pinta()},150);
+}
+/* ---------- preguntas ---------- */
+function nodosEnTexto(q){const t=plano(q);return D.nodos.filter(n=>{const ps=[n.nombre,n.name].concat(n.terminos).map(plano);return ps.some(p=>{p=p.split(" (")[0];return p.length>3&&t.includes(p)})||plano(n.nombre).split(/[ ,()]+/).some(w=>w.length>=5&&!["otros","otras","sobre","entre","nivel","salud","grado","tipos"].includes(w)&&t.includes(w))}).slice(0,8)}
+async function preguntar(ev){ev.preventDefault();const q=$("#pregunta").value.trim();if(q.length<5)return;const F=$("#ficha"),btn=ev.target.querySelector("button");
+  S.sel={t:"q"};
+  if(!CONFIG.apiPreguntas){const ns=nodosEnTexto(q),ids=new Set(ns.map(n=>n.id));const rs=D.aristas.filter(a=>ids.has(a.o)&&ids.has(a.d));
+    F.innerHTML=`<h2>Búsqueda en la red</h2><div class="nota">El servicio de preguntas en lenguaje natural todavía no está conectado en esta copia. Mientras tanto se muestran los factores y relaciones de la red que coinciden con las palabras de la pregunta.</div>
+    <h3>Factores reconocidos</h3>${ns.length?`<ul class="rel">${ns.map(n=>`<li data-n="${n.id}"><span class="sg" style="color:${COL[n.cat]}">■</span><span>${esc(n.nombre)}</span><span class="g">${n.n_art} art.</span></li>`).join("")}</ul>`:'<p class="vacio">Ninguno. Prueba con el nombre de un factor.</p>'}
+    ${rs.length?`<h3>Relaciones entre ellos</h3><ul class="rel">${rs.map(a=>`<li data-r="${a.id}"><span class="sg">${SG[a.signo]||"·"}</span><span>${esc(N[a.o].nombre)} → ${esc(N[a.d].nombre)}</span><span class="g${G[a.grado].causal?" c":""}">${esc(G[a.grado].nombre)}</span></li>`).join("")}</ul>`:""}`;
+    enlaza(F);return}
+  btn.disabled=true;F.innerHTML=`<h2>Consultando la biblioteca</h2><p class="vacio">Se buscan los pasajes pertinentes y se redacta una respuesta con sus fuentes. Suele tardar unos segundos.</p>`;
+  try{
+    const csrf=CONFIG.csrf||(document.cookie.match(/csrftoken=([^;]+)/)||[])[1];
+    const r=await fetch(CONFIG.apiPreguntas,{method:"POST",credentials:"same-origin",headers:Object.assign({"Content-Type":"application/json"},csrf?{"X-CSRFToken":csrf}:{}),body:JSON.stringify({pregunta:q})});
+    const j=await r.json();if(!r.ok)throw new Error(j.error||("Error "+r.status));
+    const txt=esc(j.respuesta).replace(/\[(B\d{3})(?: p\. ?(\d+))?\]/g,(m,b,p)=>`<button class="cita" data-b="${b}">${b}${p?" p. "+p:""}</button>`);
+    const fu=[...new Map((j.fuentes||[]).map(f=>[f.bid,f])).values()];
+    F.innerHTML=`<h2>${esc(q)}</h2><div class="resp">${txt}</div>
+    <div class="nota">Respuesta generada por un modelo de lenguaje a partir de pasajes de la biblioteca. Verifica en los artículos citados antes de usarla.</div>
+    ${(j.nodos||[]).filter(x=>N[x]).length?`<h3>Factores de la red relacionados</h3><p>${j.nodos.filter(x=>N[x]).map(x=>`<button class="enlace" data-n="${x}">${esc(N[x].nombre)}</button>`).join(", ")}</p>`:""}
+    ${(j.aristas||[]).filter(x=>A[x]).length?`<h3>Relaciones de la red consultadas</h3><ul class="rel">${j.aristas.filter(x=>A[x]).map(x=>{const a=A[x];return `<li data-r="${a.id}"><span class="sg">${SG[a.signo]||"·"}</span><span>${esc(N[a.o].nombre)} → ${esc(N[a.d].nombre)}</span><span class="g${G[a.grado].causal?" c":""}">${esc(G[a.grado].nombre)}</span></li>`}).join("")}</ul>`:""}
+    <h3>Pasajes consultados</h3><ul class="arts">${fu.map(f=>ref(f.bid,`<span>pp. ${[...new Set((j.fuentes||[]).filter(x=>x.bid===f.bid).map(x=>x.pagina))].join(", ")}</span>`)).join("")}</ul>
+    ${j.aviso?`<p class="vacio" style="font-size:13px">${esc(j.aviso)}</p>`:""}`;
+    enlaza(F);
+  }catch(e){F.innerHTML=`<h2>No se pudo responder</h2><p>${esc(e.message)}</p><p class="vacio">La red y las fichas siguen disponibles; la pregunta se puede repetir en unos momentos.</p>`}
+  btn.disabled=false;
+}
+inicio();
+</script>
+</body>
+</html>

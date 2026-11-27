@@ -5,55 +5,83 @@ import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { ResourceService } from '../../core/services/resource.service';
 import { ScientificResource } from '../../core/models/scientific.models';
 import { PdfCanvasViewerComponent } from '../../shared/components/pdf-canvas-viewer.component';
+import { ImageAnnotatorComponent } from '../scientific-viewer/image-annotator.component';
+import { SaludMetabolicaService, SmArticle } from '../../core/services/salud-metabolica.service';
 
 export type SortOption = 'NEWEST' | 'MOST_COMMENTED' | 'UNREAD_FIRST';
 
 @Component({
   selector: 'app-paper-library',
   standalone: true,
-  imports: [CommonModule, FormsModule, PdfCanvasViewerComponent],
+  imports: [CommonModule, FormsModule, PdfCanvasViewerComponent, ImageAnnotatorComponent],
   template: `
     <div class="library-container">
       <!-- Encabezado de la Biblioteca -->
       <div class="library-header">
         <div class="header-titles">
-          <h2>📚 Biblioteca de Artículos y Publicaciones</h2>
-          <p>Repositorio científico asíncrono con trazabilidad de discusiones y anotaciones del consorcio.</p>
+          <h2>Biblioteca de Salud Metabólica</h2>
+          <p>Artículos PDF anotables, catálogo curado de la Red de factores (249 referencias) e imágenes científicas.</p>
         </div>
         <div class="header-actions">
-          <button class="btn-clean-duplicates" (click)="cleanDuplicates()" [disabled]="isCleaningDuplicates" title="Elimina artículos idénticos o repetidos automáticamente">
-            {{ isCleaningDuplicates ? '⏳ Limpiando...' : '🧹 Eliminar Duplicados' }}
+          <button type="button" class="btn-clean-duplicates" (click)="openNetwork.emit()" title="Ver los mismos artículos en la Red de factores">
+            Ver en Red de factores →
           </button>
-          <button class="btn-upload-batch-shortcut" (click)="uploadArticles.emit()">
-            📥 + Subir Artículos (Individual o Lote)
-          </button>
+          @if (librarySubTab() !== 'images') {
+            <button type="button" class="btn-clean-duplicates" (click)="cleanDuplicates()" [disabled]="isCleaningDuplicates" title="Elimina artículos idénticos o repetidos automáticamente">
+              {{ isCleaningDuplicates ? 'Limpiando...' : 'Eliminar duplicados' }}
+            </button>
+            <button type="button" class="btn-upload-batch-shortcut" (click)="uploadArticles.emit()">
+              + Subir artículos
+            </button>
+          }
         </div>
       </div>
 
-      <!-- Barra de Filtros y Búsqueda -->
+      <!-- Sub-vistas internas de Biblioteca -->
+      <div class="lib-subtabs">
+        <button type="button" [class.active]="librarySubTab() === 'all'" (click)="librarySubTab.set('all')">
+          Todos ({{ allPapers().length + redArticlesList().length }})
+        </button>
+        <button type="button" [class.active]="librarySubTab() === 'pdfs'" (click)="librarySubTab.set('pdfs')">
+          Con PDF anotable ({{ allPapers().length }})
+        </button>
+        <button type="button" [class.active]="librarySubTab() === 'red'" (click)="librarySubTab.set('red')">
+          Base Salud Metabólica ({{ redArticlesList().length }})
+        </button>
+        <button type="button" [class.active]="librarySubTab() === 'images'" (click)="librarySubTab.set('images')">
+          Imágenes
+        </button>
+      </div>
+
+      @if (librarySubTab() !== 'images') {
+      <!-- Barra de Filtros y Búsqueda unificada para toda la Biblioteca -->
       <div class="filter-toolbar">
-        <!-- Buscador por texto -->
         <div class="search-box">
-          <span class="search-icon">🔍</span>
+          <span class="search-icon"></span>
           <input
             type="text"
-            [(ngModel)]="searchQuery"
-            placeholder="Buscar por título, autor, DOI o tema..."
+            [ngModel]="searchQuery()"
+            (ngModelChange)="searchQuery.set($event)"
+            placeholder="Buscar en los {{ allPapers().length + redArticlesList().length }} artículos por título, autor, revista, año, código (B001) o DOI..."
           />
         </div>
 
-        <!-- Selector de ordenamiento -->
-        <div class="sort-selector">
-          <label>Ordenar por:</label>
-          <select [(ngModel)]="activeSort">
-            <option value="NEWEST">⏱️ Más nuevos primero</option>
-            <option value="MOST_COMMENTED">💬 Más comentados / debatidos</option>
-            <option value="UNREAD_FIRST">🔴 Con comentarios sin leer</option>
-          </select>
-        </div>
+        @if (librarySubTab() !== 'red') {
+          <div class="sort-selector">
+            <label>Ordenar PDFs:</label>
+            <select [ngModel]="activeSort()" (ngModelChange)="activeSort.set($event)">
+              <option value="NEWEST">Más nuevos primero</option>
+              <option value="MOST_COMMENTED">Más comentados</option>
+              <option value="UNREAD_FIRST">Con comentarios sin leer</option>
+            </select>
+          </div>
+        }
       </div>
+      }
 
-      <!-- Barra de Chips de Tags Temáticos -->
+      @if (librarySubTab() === 'all' || librarySubTab() === 'pdfs') {
+      <!-- Barra de Chips de Tags Temáticos (solo para PDFs anotables) -->
+      @if (librarySubTab() === 'pdfs') {
       <div class="tags-filter-bar">
         <span class="tags-label">Filtrar por Tema:</span>
         <button
@@ -73,6 +101,11 @@ export type SortOption = 'NEWEST' | 'MOST_COMMENTED' | 'UNREAD_FIRST';
           </button>
         }
       </div>
+      }
+
+      @if (librarySubTab() === 'all' && filteredPapers().length > 0) {
+        <h3 class="section-divider-title">Artículos con PDF anotable ({{ filteredPapers().length }})</h3>
+      }
 
       <!-- Grid de Papers Científicos -->
       <div class="papers-grid">
@@ -87,13 +120,13 @@ export type SortOption = 'NEWEST' | 'MOST_COMMENTED' | 'UNREAD_FIRST';
               />
               <div class="cover-overlay">
                 <button (click)="openPdfDirectModal(paper, $event)" class="btn-overlay-action primary">
-                  📑 Desplegar PDF
+                  Desplegar PDF
                 </button>
                 <a [href]="resourceService.getResourceDownloadUrl(paper.id)" target="_blank" class="btn-overlay-action">
-                  ⬇️ Descargar
+                  ⬇ Descargar
                 </a>
                 <button (click)="deletePaper(paper, $event)" class="btn-overlay-action danger" title="Eliminar este artículo del repositorio">
-                  🗑️ Eliminar
+                  Eliminar
                 </button>
               </div>
 
@@ -136,13 +169,13 @@ export type SortOption = 'NEWEST' | 'MOST_COMMENTED' | 'UNREAD_FIRST';
                     (click)="inspectChunks(paper, $event)"
                     title="Click para ver los fragmentos indexados por el Asistente RAG"
                   >
-                    <span *ngIf="paper.indexing_status === 'PROCESSING'">⏳ Indexando...</span>
-                    <span *ngIf="paper.indexing_status !== 'PROCESSING'">🤖 RAG ({{ paper.chunks_count || 14 }})</span>
+                    <span *ngIf="paper.indexing_status === 'PROCESSING'">Indexando...</span>
+                    <span *ngIf="paper.indexing_status !== 'PROCESSING'">RAG ({{ paper.chunks_count || 14 }})</span>
                   </div>
 
                   <!-- Burbuja de comentarios totales -->
                   <div class="comments-badge" [class.highlight]="(paper.comments_count || 0) > 0">
-                    💬 {{ paper.comments_count || 0 }}
+                    {{ paper.comments_count || 0 }}
                   </div>
                 </div>
               </div>
@@ -170,22 +203,89 @@ export type SortOption = 'NEWEST' | 'MOST_COMMENTED' | 'UNREAD_FIRST';
               <!-- Botones directos de lectura de artículo y despliegue de PDF -->
               <div class="card-bottom-actions">
                 <button class="btn-deploy-pdf-direct" (click)="openPdfDirectModal(paper, $event)" title="Despliega el documento PDF original en pantalla">
-                  📑 Desplegar PDF
+                  Desplegar PDF
                 </button>
                 <button class="btn-read-full-paper" (click)="onOpenPaper(paper)" title="Abre el visor completo con herramientas de discusión colegiada">
-                  💬 Visor con Discusión
+                  Visor con Discusión
                 </button>
               </div>
             </div>
           </div>
         } @empty {
-          <div class="empty-library">
-            <span class="empty-icon">📂</span>
-            <h3>No se encontraron artículos con los filtros aplicados</h3>
-            <p>Intenta cambiar el término de búsqueda o selecciona otro tag temático.</p>
-          </div>
+          @if (librarySubTab() === 'pdfs') {
+            <div class="empty-library">
+              <span class="empty-icon"></span>
+              <h3>No se encontraron artículos PDF con los filtros aplicados</h3>
+              <p>Intenta cambiar el término de búsqueda o selecciona otro tag temático.</p>
+            </div>
+          }
         }
       </div>
+      }
+
+      <!-- BASE DE 249 ARTÍCULOS DE SALUD METABÓLICA (visible en 'Todos' y en 'Base Salud Metabólica') -->
+      @if (librarySubTab() === 'all' || librarySubTab() === 'red') {
+        <div class="red-catalog-box">
+          <div class="red-catalog-toolbar">
+            <h3 class="section-divider-title" style="margin: 0;">
+              Base de artículos de Salud Metabólica ({{ filteredRedArticles().length }} de {{ redArticlesList().length }})
+            </h3>
+            <span class="red-count">Misma base que la Red de factores</span>
+          </div>
+
+          <div class="red-articles-list">
+            @for (art of filteredRedArticles().slice(0, redVisibleLimit()); track art.id) {
+              <article class="red-art-row">
+                <div class="red-art-main">
+                  <div class="red-art-top">
+                    <span class="red-code">{{ art.id }}</span>
+                    @if (art.y) { <span class="red-year">{{ art.y }}</span> }
+                    @if (art.r) { <span class="red-journal">{{ art.r }}</span> }
+                  </div>
+                  <h4>{{ art.t }}</h4>
+                  <p class="red-authors">{{ art.a || art.pa }}</p>
+                </div>
+                <div class="red-art-actions">
+                  @if (art.c) { <span class="red-cites">{{ art.c }} citas</span> }
+                  @if (art.doi) {
+                    <a [href]="'https://doi.org/' + art.doi" target="_blank" rel="noopener" class="red-doi-link">
+                      DOI ↗
+                    </a>
+                  }
+                  @if (availableBibPdfs().has(art.id)) {
+                    <button type="button" class="red-pdf-btn" (click)="openBibliotecaPdf(art)">
+                      Abrir y anotar PDF
+                    </button>
+                  }
+                  <button type="button" class="red-net-btn" (click)="openNetwork.emit()">
+                    Ver en red
+                  </button>
+                </div>
+              </article>
+            } @empty {
+              <p class="red-empty">No se encontraron referencias con ese criterio.</p>
+            }
+          </div>
+
+          @if (filteredRedArticles().length > redVisibleLimit()) {
+            <div class="load-more-row">
+              <button type="button" class="red-net-btn" (click)="showMoreRedArticles()">
+                Mostrar más artículos ({{ filteredRedArticles().length - redVisibleLimit() }} restantes)
+              </button>
+              <button type="button" class="red-net-btn" (click)="redVisibleLimit.set(filteredRedArticles().length)">
+                Mostrar todos ({{ filteredRedArticles().length }})
+              </button>
+            </div>
+          }
+        </div>
+      }
+
+      <!-- SUB-VISTA 3: IMÁGENES DENTRO DE BIBLIOTECA -->
+      @if (librarySubTab() === 'images') {
+        <div class="images-embedded-wrap">
+          <app-image-annotator />
+        </div>
+      }
 
       <!-- Modal de Auditoría e Inspección de Chunks RAG -->
       <div *ngIf="inspectingPaper" class="modal-backdrop" (click)="closeInspectModal()">
@@ -203,7 +303,7 @@ export type SortOption = 'NEWEST' | 'MOST_COMMENTED' | 'UNREAD_FIRST';
             <span>Total Fragmentos: <strong>{{ inspectedChunks.length }}</strong></span>
             <span>Modelo: <strong>text-embedding-3-small (1536d)</strong></span>
             <button (click)="triggerReindex(inspectingPaper.id)" [disabled]="isReindexing" class="btn-reindex">
-              {{ isReindexing ? 'Reindexando...' : '🔄 Reindexar PDF' }}
+              {{ isReindexing ? 'Reindexando...' : 'Reindexar PDF' }}
             </button>
           </div>
 
@@ -211,8 +311,8 @@ export type SortOption = 'NEWEST' | 'MOST_COMMENTED' | 'UNREAD_FIRST';
             <div *ngFor="let c of inspectedChunks" class="chunk-item-card">
               <div class="chunk-item-header">
                 <span class="chunk-number">Chunk #{{ c.chunk_index + 1 }}</span>
-                <span class="chunk-page-badge">📄 Pág. {{ c.page_number }}</span>
-                <span class="chunk-token-count">🔤 {{ c.tokens_count }} tokens</span>
+                <span class="chunk-page-badge">Pág. {{ c.page_number }}</span>
+                <span class="chunk-token-count">{{ c.tokens_count }} tokens</span>
               </div>
               <p class="chunk-text-content">{{ c.text }}</p>
             </div>
@@ -235,10 +335,10 @@ export type SortOption = 'NEWEST' | 'MOST_COMMENTED' | 'UNREAD_FIRST';
                   ↗ Pestaña Completa
                 </a>
                 <a [href]="resourceService.getResourceDownloadUrl(paper.id, true)" class="btn-modal-download" title="Descargar copia del PDF">
-                  ⬇️ Descargar
+                  ⬇ Descargar
                 </a>
                 <button class="btn-modal-open-annotator" (click)="onOpenPaper(paper); closePdfModal()">
-                  💬 Abrir con Anotaciones ↗
+                  Abrir con Anotaciones ↗
                 </button>
                 <button class="btn-close-pdf-modal" (click)="closePdfModal()" title="Cerrar ventana">✕</button>
               </div>
@@ -264,7 +364,7 @@ export type SortOption = 'NEWEST' | 'MOST_COMMENTED' | 'UNREAD_FIRST';
       max-width: 1300px;
       margin: 0 auto;
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      color: #0f172a;
+      color: #17262E;
     }
     .library-header {
       display: flex;
@@ -276,12 +376,12 @@ export type SortOption = 'NEWEST' | 'MOST_COMMENTED' | 'UNREAD_FIRST';
     .library-header h2 {
       margin: 0 0 4px 0;
       font-size: 24px;
-      color: #1e3a8a;
+      color: #0A4756;
       font-weight: 700;
     }
     .library-header p {
       margin: 0;
-      color: #64748b;
+      color: #55666D;
       font-size: 14px;
     }
     .header-actions {
@@ -291,7 +391,7 @@ export type SortOption = 'NEWEST' | 'MOST_COMMENTED' | 'UNREAD_FIRST';
       flex-wrap: wrap;
     }
     .btn-clean-duplicates {
-      background: #f8fafc;
+      background: #F3F6F5;
       border: 1px solid #cbd5e1;
       color: #334155;
       padding: 9px 16px;
@@ -310,7 +410,7 @@ export type SortOption = 'NEWEST' | 'MOST_COMMENTED' | 'UNREAD_FIRST';
       color: #dc2626;
     }
     .btn-upload-batch-shortcut {
-      background: #1e3a8a;
+      background: #0A4756;
       color: #ffffff;
       border: none;
       padding: 9px 18px;
@@ -324,7 +424,7 @@ export type SortOption = 'NEWEST' | 'MOST_COMMENTED' | 'UNREAD_FIRST';
       transition: background 0.15s;
     }
     .btn-upload-batch-shortcut:hover {
-      background: #1d4ed8;
+      background: #0E5A6B;
     }
     .filter-toolbar {
       display: flex;
@@ -342,7 +442,7 @@ export type SortOption = 'NEWEST' | 'MOST_COMMENTED' | 'UNREAD_FIRST';
       align-items: center;
       gap: 8px;
       flex: 1;
-      background: #f8fafc;
+      background: #F3F6F5;
       border: 1px solid #cbd5e1;
       border-radius: 8px;
       padding: 8px 12px;
@@ -350,7 +450,7 @@ export type SortOption = 'NEWEST' | 'MOST_COMMENTED' | 'UNREAD_FIRST';
     .search-box input {
       background: transparent;
       border: none;
-      color: #0f172a;
+      color: #17262E;
       font-size: 14px;
       outline: none;
       width: 100%;
@@ -363,8 +463,8 @@ export type SortOption = 'NEWEST' | 'MOST_COMMENTED' | 'UNREAD_FIRST';
       color: #475569;
     }
     .sort-selector select {
-      background: #f8fafc;
-      color: #0f172a;
+      background: #F3F6F5;
+      color: #17262E;
       border: 1px solid #cbd5e1;
       padding: 8px 12px;
       border-radius: 8px;
@@ -381,7 +481,7 @@ export type SortOption = 'NEWEST' | 'MOST_COMMENTED' | 'UNREAD_FIRST';
     }
     .tags-label {
       font-size: 12px;
-      color: #64748b;
+      color: #55666D;
       font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.5px;
@@ -401,11 +501,11 @@ export type SortOption = 'NEWEST' | 'MOST_COMMENTED' | 'UNREAD_FIRST';
     }
     .tag-chip:hover {
       background: #f1f5f9;
-      color: #0f172a;
+      color: #17262E;
     }
     .tag-chip.active {
-      background: #1e40af;
-      border-color: #1e40af;
+      background: #0E5A6B;
+      border-color: #0E5A6B;
       color: #ffffff;
       font-weight: 600;
     }
@@ -487,9 +587,9 @@ export type SortOption = 'NEWEST' | 'MOST_COMMENTED' | 'UNREAD_FIRST';
       cursor: pointer;
     }
     .btn-overlay-action.primary {
-      background: #1e40af;
+      background: #0E5A6B;
       color: #ffffff;
-      border-color: #1e40af;
+      border-color: #0E5A6B;
     }
     .btn-overlay-action.danger {
       background: #fee2e2;
@@ -497,10 +597,10 @@ export type SortOption = 'NEWEST' | 'MOST_COMMENTED' | 'UNREAD_FIRST';
       border-color: #fca5a5;
     }
     .btn-overlay-action:hover {
-      background: #f8fafc;
+      background: #F3F6F5;
     }
     .btn-overlay-action.primary:hover {
-      background: #1d4ed8;
+      background: #0E5A6B;
     }
     .btn-overlay-action.danger:hover {
       background: #fecaca;
@@ -563,12 +663,12 @@ export type SortOption = 'NEWEST' | 'MOST_COMMENTED' | 'UNREAD_FIRST';
     .uploader-name {
       font-size: 12px;
       font-weight: 600;
-      color: #0f172a;
+      color: #17262E;
       line-height: 1.2;
     }
     .upload-date {
       font-size: 10px;
-      color: #64748b;
+      color: #55666D;
     }
     .comments-badge {
       background: #f1f5f9;
@@ -579,9 +679,9 @@ export type SortOption = 'NEWEST' | 'MOST_COMMENTED' | 'UNREAD_FIRST';
       border: 1px solid #e2e8f0;
     }
     .comments-badge.highlight {
-      background: #eff6ff;
-      color: #1d4ed8;
-      border-color: #bfdbfe;
+      background: #EBF3F4;
+      color: #0E5A6B;
+      border-color: #BCD6DB;
       font-weight: 600;
     }
     .paper-title {
@@ -589,7 +689,7 @@ export type SortOption = 'NEWEST' | 'MOST_COMMENTED' | 'UNREAD_FIRST';
       font-size: 15px;
       font-weight: 700;
       line-height: 1.35;
-      color: #0f172a;
+      color: #17262E;
       cursor: pointer;
       display: -webkit-box;
       -webkit-line-clamp: 2;
@@ -598,7 +698,7 @@ export type SortOption = 'NEWEST' | 'MOST_COMMENTED' | 'UNREAD_FIRST';
       transition: color 0.15s;
     }
     .paper-title:hover {
-      color: #1d4ed8;
+      color: #0E5A6B;
       text-decoration: underline;
     }
     .card-bottom-actions {
@@ -611,9 +711,9 @@ export type SortOption = 'NEWEST' | 'MOST_COMMENTED' | 'UNREAD_FIRST';
     }
     .btn-read-full-paper {
       width: 100%;
-      background: #eff6ff;
-      border: 1px solid #bfdbfe;
-      color: #1e40af;
+      background: #EBF3F4;
+      border: 1px solid #BCD6DB;
+      color: #0E5A6B;
       padding: 7px 12px;
       border-radius: 6px;
       font-size: 12px;
@@ -626,15 +726,15 @@ export type SortOption = 'NEWEST' | 'MOST_COMMENTED' | 'UNREAD_FIRST';
       transition: all 0.15s;
     }
     .btn-read-full-paper:hover {
-      background: #1e40af;
+      background: #0E5A6B;
       color: #ffffff;
-      border-color: #1e40af;
+      border-color: #0E5A6B;
     }
     .btn-deploy-pdf-direct {
       width: 100%;
-      background: #f8fafc;
+      background: #F3F6F5;
       border: 1px solid #cbd5e1;
-      color: #0f172a;
+      color: #17262E;
       padding: 7px 12px;
       border-radius: 6px;
       font-size: 12px;
@@ -647,9 +747,9 @@ export type SortOption = 'NEWEST' | 'MOST_COMMENTED' | 'UNREAD_FIRST';
       transition: all 0.15s;
     }
     .btn-deploy-pdf-direct:hover {
-      background: #0f172a;
+      background: #17262E;
       color: #ffffff;
-      border-color: #0f172a;
+      border-color: #17262E;
     }
 
     /* Modal Visor de PDF Original */
@@ -662,7 +762,7 @@ export type SortOption = 'NEWEST' | 'MOST_COMMENTED' | 'UNREAD_FIRST';
       width: 95vw;
       max-width: 1600px;
       height: 92vh;
-      background: #0f172a;
+      background: #17262E;
       border-radius: 14px;
       display: flex;
       flex-direction: column;
@@ -672,7 +772,7 @@ export type SortOption = 'NEWEST' | 'MOST_COMMENTED' | 'UNREAD_FIRST';
       border: 1px solid #334155;
     }
     .pdf-modal-header {
-      background: #0f172a;
+      background: #17262E;
       color: #ffffff;
       padding: 12px 20px;
       display: flex;
@@ -781,7 +881,7 @@ export type SortOption = 'NEWEST' | 'MOST_COMMENTED' | 'UNREAD_FIRST';
     .paper-authors {
       margin: 0;
       font-size: 12px;
-      color: #64748b;
+      color: #55666D;
       font-style: italic;
       white-space: nowrap;
       overflow: hidden;
@@ -802,7 +902,7 @@ export type SortOption = 'NEWEST' | 'MOST_COMMENTED' | 'UNREAD_FIRST';
     }
     .mini-tag {
       background: #f1f5f9;
-      color: #1e40af;
+      color: #0E5A6B;
       border: 1px solid #e2e8f0;
       font-size: 11px;
       padding: 2px 7px;
@@ -821,7 +921,7 @@ export type SortOption = 'NEWEST' | 'MOST_COMMENTED' | 'UNREAD_FIRST';
       background: #ffffff;
       border-radius: 12px;
       border: 1px dashed #cbd5e1;
-      color: #64748b;
+      color: #55666D;
     }
     .empty-icon {
       font-size: 40px;
@@ -830,7 +930,7 @@ export type SortOption = 'NEWEST' | 'MOST_COMMENTED' | 'UNREAD_FIRST';
     }
     .empty-library h3 {
       margin: 0 0 6px 0;
-      color: #0f172a;
+      color: #17262E;
     }
     .indicators-group {
       display: flex;
@@ -894,7 +994,7 @@ export type SortOption = 'NEWEST' | 'MOST_COMMENTED' | 'UNREAD_FIRST';
     }
     .modal-header {
       padding: 18px 22px;
-      background: #f8fafc;
+      background: #F3F6F5;
       border-bottom: 1px solid #e2e8f0;
       display: flex;
       justify-content: space-between;
@@ -904,7 +1004,7 @@ export type SortOption = 'NEWEST' | 'MOST_COMMENTED' | 'UNREAD_FIRST';
       margin: 0;
       font-size: 1.15rem;
       font-weight: 700;
-      color: #1e3a8a;
+      color: #0A4756;
     }
     .modal-sub {
       margin: 4px 0 0;
@@ -914,12 +1014,12 @@ export type SortOption = 'NEWEST' | 'MOST_COMMENTED' | 'UNREAD_FIRST';
     .btn-close-modal {
       background: transparent;
       border: none;
-      color: #64748b;
+      color: #55666D;
       font-size: 1.3rem;
       cursor: pointer;
     }
     .btn-close-modal:hover {
-      color: #0f172a;
+      color: #17262E;
     }
     .modal-stats-bar {
       padding: 12px 22px;
@@ -949,7 +1049,7 @@ export type SortOption = 'NEWEST' | 'MOST_COMMENTED' | 'UNREAD_FIRST';
     }
     .btn-reindex:hover:not(:disabled) {
       background: #e2e8f0;
-      color: #0f172a;
+      color: #17262E;
     }
     .chunks-scroll-area {
       padding: 20px 22px;
@@ -960,7 +1060,7 @@ export type SortOption = 'NEWEST' | 'MOST_COMMENTED' | 'UNREAD_FIRST';
       max-height: 55vh;
     }
     .chunk-item-card {
-      background: #f8fafc;
+      background: #F3F6F5;
       border: 1px solid #e2e8f0;
       border-radius: 8px;
       padding: 14px;
@@ -969,12 +1069,12 @@ export type SortOption = 'NEWEST' | 'MOST_COMMENTED' | 'UNREAD_FIRST';
       display: flex;
       justify-content: space-between;
       font-size: 0.76rem;
-      color: #64748b;
+      color: #55666D;
       margin-bottom: 8px;
     }
     .chunk-number {
       font-weight: 700;
-      color: #1e40af;
+      color: #0E5A6B;
     }
     .chunk-page-badge {
       background: #e2e8f0;
@@ -984,7 +1084,7 @@ export type SortOption = 'NEWEST' | 'MOST_COMMENTED' | 'UNREAD_FIRST';
       font-weight: 500;
     }
     .chunk-token-count {
-      color: #64748b;
+      color: #55666D;
     }
     .chunk-text-content {
       margin: 0;
@@ -993,17 +1093,145 @@ export type SortOption = 'NEWEST' | 'MOST_COMMENTED' | 'UNREAD_FIRST';
       line-height: 1.55;
       font-family: 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
     }
+    .lib-subtabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--sm-line, #C9D5D6);
+      padding-bottom: 10px;
+    }
+    .lib-subtabs button {
+      background: #ffffff;
+      border: 1px solid var(--sm-line, #C9D5D6);
+      color: var(--sm-muted, #55666D);
+      padding: 7px 14px;
+      border-radius: 6px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .lib-subtabs button:hover {
+      background: var(--sm-teal-soft, #DCEAEC);
+      color: var(--sm-ink, #17262E);
+    }
+    .lib-subtabs button.active {
+      background: var(--sm-teal, #0E5A6B);
+      border-color: var(--sm-teal, #0E5A6B);
+      color: #ffffff;
+    }
+    .red-catalog-box {
+      background: #ffffff;
+      border: 1px solid var(--sm-line, #C9D5D6);
+      border-radius: 10px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .red-catalog-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+    .red-catalog-toolbar input {
+      flex: 1;
+      min-width: 260px;
+      padding: 9px 12px;
+      border: 1px solid var(--sm-line, #C9D5D6);
+      border-radius: 6px;
+      font-size: 0.88rem;
+      background: var(--sm-bg, #F3F6F5);
+    }
+    .red-catalog-toolbar input:focus {
+      outline: none;
+      background: #ffffff;
+      border-color: var(--sm-teal, #0E5A6B);
+    }
+    .red-count {
+      font-size: 0.8rem;
+      color: var(--sm-muted, #55666D);
+      font-weight: 600;
+    }
+    .red-articles-list {
+      display: flex;
+      flex-direction: column;
+    }
+    .red-art-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 12px 6px;
+      border-bottom: 1px solid #E8EFEF;
+    }
+    .red-art-row:last-child { border-bottom: none; }
+    .red-art-main { flex: 1; min-width: 0; }
+    .red-art-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 4px; font-size: 0.76rem; }
+    .red-code { background: var(--sm-teal-soft, #DCEAEC); color: var(--sm-teal, #0E5A6B); font-weight: 700; padding: 1px 7px; border-radius: 4px; }
+    .red-year { font-weight: 600; color: var(--sm-ink, #17262E); }
+    .red-journal { color: var(--sm-muted, #55666D); font-style: italic; }
+    .red-art-main h4 { margin: 0 0 3px; font-family: var(--sm-serif, 'Newsreader', Georgia, serif); font-size: 1rem; font-weight: 500; color: var(--sm-ink, #17262E); }
+    .red-authors { margin: 0; font-size: 0.8rem; color: var(--sm-muted, #55666D); }
+    .red-art-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .red-cites { font-size: 0.75rem; color: var(--sm-muted, #55666D); }
+    .red-doi-link { font-size: 0.78rem; font-weight: 600; color: var(--sm-teal, #0E5A6B); text-decoration: none; }
+    .red-doi-link:hover { text-decoration: underline; }
+    .red-net-btn {
+      background: var(--sm-bg, #F3F6F5);
+      border: 1px solid var(--sm-line, #C9D5D6);
+      color: var(--sm-teal, #0E5A6B);
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .red-net-btn:hover { background: var(--sm-teal-soft, #DCEAEC); }
+    .red-pdf-btn {
+      background: var(--sm-teal, #0E5A6B);
+      border: 1px solid var(--sm-teal, #0E5A6B);
+      color: #ffffff;
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .red-pdf-btn:hover { background: var(--sm-teal-deep, #0A4756); }
+    .red-empty { color: var(--sm-muted, #55666D); font-size: 0.88rem; }
+    .images-embedded-wrap { margin-top: 4px; }
+    .section-divider-title {
+      margin: 4px 0 0;
+      font-family: var(--sm-serif, 'Newsreader', Georgia, serif);
+      font-size: 1.15rem;
+      font-weight: 500;
+      color: var(--sm-ink, #17262E);
+    }
+    .load-more-row {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      padding-top: 8px;
+    }
   `]
 })
 export class PaperLibraryComponent implements OnInit {
   resourceService = inject(ResourceService);
+  private smService = inject(SaludMetabolicaService);
   private sanitizer = inject(DomSanitizer);
 
   @Output() openPaper = new EventEmitter<any>();
   @Output() uploadArticles = new EventEmitter<void>();
+  @Output() openNetwork = new EventEmitter<void>();
 
-  searchQuery = '';
-  activeSort: SortOption = 'NEWEST';
+  librarySubTab = signal<'all' | 'pdfs' | 'red' | 'images'>('all');
+  redArticlesList = signal<Array<SmArticle & { id: string }>>([]);
+  availableBibPdfs = signal<Set<string>>(new Set());
+  redVisibleLimit = signal<number>(40);
+
+  searchQuery = signal<string>('');
+  activeSort = signal<SortOption>('NEWEST');
   selectedTag = signal<string | null>(null);
 
   // Estado para modal de inspección de chunks
@@ -1044,16 +1272,57 @@ export class PaperLibraryComponent implements OnInit {
   isCleaningDuplicates = false;
 
   availableTags = signal<string[]>([
-    'Nanocelulosa',
-    'Biomateriales',
-    'Ensayos Clínicos',
-    'Metodología',
-    'Farmacología',
-    'Caracterización'
+    'Obesidad',
+    'Diabetes tipo 2',
+    'Resistencia a la insulina',
+    'Dieta',
+    'Microbiota',
+    'Ambiente',
+    'Metodología'
   ]);
+
+  filteredRedArticles = computed(() => {
+    const q = this.searchQuery().toLowerCase().trim();
+    const list = this.redArticlesList();
+    if (!q) return list;
+    return list.filter(a =>
+      a.id.toLowerCase().includes(q) ||
+      (a.t || '').toLowerCase().includes(q) ||
+      (a.a || a.pa || '').toLowerCase().includes(q) ||
+      (a.r || '').toLowerCase().includes(q) ||
+      String(a.y || '').includes(q) ||
+      (a.doi || '').toLowerCase().includes(q)
+    );
+  });
+
+  showMoreRedArticles() {
+    this.redVisibleLimit.update(n => n + 50);
+  }
+
+  openBibliotecaPdf(art: SmArticle & { id: string }) {
+    this.openPaper.emit({
+      id: art.id,
+      title: art.t,
+      metadata: {
+        authors: art.a || art.pa || 'Salud Metabólica · LNCC',
+        doi: art.doi
+      }
+    });
+  }
 
   ngOnInit() {
     this.loadPapers();
+    this.smService.getRedData().subscribe({
+      next: (data) => {
+        const list = Object.entries(data.articulos || {}).map(([id, art]) => ({ ...art, id }));
+        this.redArticlesList.set(list);
+      },
+      error: () => {}
+    });
+    this.smService.getAvailableBibliotecaPdfs().subscribe({
+      next: (res) => this.availableBibPdfs.set(new Set(res.available || [])),
+      error: () => {}
+    });
   }
 
   loadPapers() {
@@ -1141,7 +1410,7 @@ export class PaperLibraryComponent implements OnInit {
 
   filteredPapers = computed(() => {
     let list = [...this.allPapers()];
-    const query = this.searchQuery.toLowerCase().trim();
+    const query = this.searchQuery().toLowerCase().trim();
     const tag = this.selectedTag();
 
     // 1. Filtro por tag
@@ -1160,11 +1429,12 @@ export class PaperLibraryComponent implements OnInit {
     }
 
     // 3. Ordenamiento
-    if (this.activeSort === 'NEWEST') {
+    const sort = this.activeSort();
+    if (sort === 'NEWEST') {
       list.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
-    } else if (this.activeSort === 'MOST_COMMENTED') {
+    } else if (sort === 'MOST_COMMENTED') {
       list.sort((a, b) => (b.comments_count || 0) - (a.comments_count || 0));
-    } else if (this.activeSort === 'UNREAD_FIRST') {
+    } else if (sort === 'UNREAD_FIRST') {
       list.sort((a, b) => (b.has_unread_comments ? 1 : 0) - (a.has_unread_comments ? 1 : 0));
     }
 

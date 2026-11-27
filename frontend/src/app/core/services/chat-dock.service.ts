@@ -50,7 +50,7 @@ export interface ResearcherContact {
 export class ChatDockService {
   private http = inject(HttpClient);
   private ragService = inject(RAGService);
-  private apiUrl = '/api/v1/chat';
+  private apiUrl = 'api/v1/chat';
 
   // Lista de contactos frecuentes del consorcio
   contacts = signal<ResearcherContact[]>([]);
@@ -238,8 +238,10 @@ export class ChatDockService {
       timestamp: new Date()
     };
 
-    target.messages.push(myMsg);
-    this.activeWindows.set([...list]);
+    const newMessages = [...target.messages, myMsg];
+    this.activeWindows.update(windows =>
+      windows.map(w => w.id === chatId && w.type === 'direct' ? { ...w, messages: newMessages } : w)
+    );
 
     // Persistir mensaje en el backend
     this.http.post<any>(`${this.apiUrl}/conversations/${target.researcherId}/messages`, { content: text.trim() }).subscribe({
@@ -247,21 +249,23 @@ export class ChatDockService {
       error: () => {}
     });
 
-    // Respuesta colaborativa inteligente del colega a los 1.5s
+    // Respuesta colaborativa inteligente del colega a los 1.2s
     setTimeout(() => {
       const replyMsg: DirectMessage = {
         id: 'reply-' + Date.now(),
         sender: 'them',
         senderName: target.researcherName,
-        content: `Enterado Administrador. Lo incorporo de inmediato a los reportes de la línea y lo comparto con el equipo.`,
+        content: `Enterado colega. Lo incorporo de inmediato a los reportes de la línea de nanocelulosa y lo comparto con el equipo.`,
         timestamp: new Date()
       };
-      target.messages.push(replyMsg);
-      if (target.isMinimized) {
-        target.unreadCount = (target.unreadCount || 0) + 1;
-      }
-      this.activeWindows.set([...this.activeWindows()]);
-    }, 1500);
+      this.activeWindows.update(windows =>
+        windows.map(w => w.id === chatId && w.type === 'direct' ? {
+          ...w,
+          messages: [...w.messages, replyMsg],
+          unreadCount: w.isMinimized ? (w.unreadCount || 0) + 1 : 0
+        } : w)
+      );
+    }, 1200);
   }
 
   sendRagMessage(query: string): void {

@@ -18,14 +18,20 @@ import { AuthService } from '../../core/services/auth.service';
         [title]="tooltip() || (isRecording() ? 'Detener dictado y transcribir' : 'Dictar por voz con IA (Whisper)')"
       >
         @if (isProcessing()) {
-          <span class="spinner">⏳</span>
+          <span class="spinner">...</span>
         } @else if (isRecording()) {
-          <span class="mic-icon recording-pulse">🛑</span>
+          <svg class="mic-icon recording-pulse" width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <rect x="3" y="3" width="10" height="10" rx="2"/>
+          </svg>
           <span class="recording-wave">
             <span></span><span></span><span></span>
           </span>
         } @else {
-          <span class="mic-icon">🎙️</span>
+          <svg class="mic-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="2" width="6" height="12" rx="3"/>
+            <path d="M5 10v2a7 7 0 0 0 14 0v-2"/>
+            <line x1="12" y1="19" x2="12" y2="22"/>
+          </svg>
         }
       </button>
 
@@ -40,7 +46,7 @@ import { AuthService } from '../../core/services/auth.service';
 
       @if (isProcessing()) {
         <div class="processing-badge">
-          <span>🧠 Transcribiendo con Whisper...</span>
+          <span>Transcribiendo...</span>
         </div>
       }
     </div>
@@ -57,22 +63,20 @@ import { AuthService } from '../../core/services/auth.service';
       align-items: center;
       justify-content: center;
       gap: 4px;
-      background: #1e293b;
-      border: 1px solid #334155;
-      color: #94a3b8;
-      border-radius: 8px;
-      padding: 6px 10px;
-      font-size: 0.95rem;
+      background: var(--sm-bg, #F3F6F5);
+      border: 1px solid var(--sm-line, #C9D5D6);
+      color: var(--sm-teal, #0E5A6B);
+      border-radius: 6px;
+      padding: 6px 9px;
+      font-size: 0.85rem;
       cursor: pointer;
-      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: all 0.15s ease;
       user-select: none;
 
       &:hover {
-        background: #334155;
-        color: #38bdf8;
-        border-color: #38bdf8;
-        transform: translateY(-1px);
-        box-shadow: 0 2px 8px rgba(56, 189, 248, 0.2);
+        background: var(--sm-teal-soft, #DCEAEC);
+        color: var(--sm-teal-deep, #0A4756);
+        border-color: var(--sm-teal, #0E5A6B);
       }
 
       &.recording {
@@ -330,7 +334,7 @@ export class VoiceInputBtnComponent {
       formData.append('file', audioBlob, 'dictado.webm');
 
       const headers = this.authService.getAuthHeaders();
-      this.http.post<any>('/api/v1/resources/transcribe-quick', formData, { headers }).subscribe({
+      this.http.post<any>('api/v1/resources/transcribe-quick', formData, { headers }).subscribe({
         next: (res) => {
           this.isProcessing.set(false);
           if (res && res.text && res.text.trim().length > 0) {

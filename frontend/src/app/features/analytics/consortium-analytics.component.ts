@@ -8,178 +8,175 @@ import { AnalyticsService, AnalyticsOverview } from '../../core/services/analyti
   imports: [CommonModule],
   template: `
     <div class="analytics-container">
-      <!-- Encabezado Institucional -->
       <div class="analytics-header">
         <div>
-          <h2>📊 Analítica y Métricas de Rendimiento del Consorcio C3</h2>
-          <p>Supervisión del avance científico colegiado, nivel de consenso y utilización del acervo de conocimiento.</p>
+          <h2>Métricas de Salud Metabólica</h2>
+          <p>Seguimiento de la red de factores, actividad del consorcio, acuerdos y participación en el cuestionario.</p>
         </div>
         <div class="header-actions">
-          <span class="badge-role">🛡️ Modo Coordinación General</span>
-          <button class="btn-refresh" (click)="loadAnalytics()">🔄 Actualizar Métricas</button>
+          <span class="badge-role">LNCC · C3-UNAM</span>
+          <button type="button" class="btn-refresh" (click)="loadAnalytics()">Actualizar</button>
         </div>
       </div>
 
-      <!-- Tarjetas KPI Principales -->
-      <div class="kpi-grid" *ngIf="overview()">
-        <div class="kpi-card blue">
-          <div class="kpi-icon">📚</div>
-          <div class="kpi-data">
-            <span class="kpi-value">{{ overview()?.kpis?.total_papers }}</span>
-            <span class="kpi-label">Artículos Indexados</span>
-            <span class="kpi-sub">Biblioteca científica activa</span>
-          </div>
-        </div>
-
-        <div class="kpi-card green">
-          <div class="kpi-icon">⚖️</div>
-          <div class="kpi-data">
-            <span class="kpi-value">{{ overview()?.kpis?.total_decisions }}</span>
-            <span class="kpi-label">Acuerdos Formales</span>
-            <span class="kpi-sub">Consenso colegiado unánime</span>
-          </div>
-        </div>
-
-        <div class="kpi-card purple">
-          <div class="kpi-icon">🎯</div>
-          <div class="kpi-data">
-            <span class="kpi-value">{{ overview()?.kpis?.tasks_completion_rate }}%</span>
-            <span class="kpi-label">Tasa de Finalización</span>
-            <span class="kpi-sub">{{ overview()?.kpis?.total_tasks_completed }} de {{ (overview()?.kpis?.total_tasks_completed || 0) + (overview()?.kpis?.total_tasks_in_progress || 0) }} tareas completadas</span>
-          </div>
-        </div>
-
-        <div class="kpi-card amber">
-          <div class="kpi-icon">🧠</div>
-          <div class="kpi-data">
-            <span class="kpi-value">{{ overview()?.kpis?.rag_indexed_chunks }}</span>
-            <span class="kpi-label">Fragmentos Vectorizados</span>
-            <span class="kpi-sub">Base vectorial con pgvector</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Sección de Desglose por Línea de Investigación -->
-      <div class="section-card" *ngIf="overview()">
-        <div class="card-header">
-          <h3>🔬 Progreso Científico por Línea Temática</h3>
-          <span class="card-subtitle">Monitoreo de hitos, entregables y actividad documental de cada grupo de investigación</span>
-        </div>
-
-        <div class="lines-list">
-          @for (line of overview()?.lines_progress; track line.id) {
-            <div class="line-row">
-              <div class="line-info">
-                <div class="line-name-wrap">
-                  <span class="line-indicator" [style.background-color]="line.color"></span>
-                  <span class="line-name">{{ line.name }}</span>
-                </div>
-                <span class="line-leader">Coordinador: <strong>{{ line.leader }}</strong></span>
-              </div>
-
-              <div class="line-metrics">
-                <div class="metric-pill">📄 {{ line.papers_count }} papers</div>
-                <div class="metric-pill">💬 {{ line.advances_count }} discusiones</div>
-                <div class="metric-pill">✅ {{ line.decisions_count }} acuerdos</div>
-              </div>
-
-              <div class="line-progress-wrap">
-                <div class="progress-bar-bg">
-                  <div
-                    class="progress-bar-fill"
-                    [style.width.%]="line.tasks_progress_percent"
-                    [style.background-color]="line.color"
-                  ></div>
-                </div>
-                <span class="progress-label">{{ line.tasks_progress_percent }}% avance</span>
-              </div>
+      @if (overview(); as ov) {
+        <!-- Tarjetas KPI Principales -->
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-data">
+              <span class="kpi-value">{{ ov.kpis.network_factors ?? 125 }}</span>
+              <span class="kpi-label">Factores en la Red</span>
+              <span class="kpi-sub">{{ ov.kpis.network_relations ?? 318 }} relaciones curadas</span>
             </div>
-          }
-        </div>
-      </div>
-
-      <!-- Tendencia Semanal y Eficiencia del Consorcio -->
-      <div class="bottom-grid" *ngIf="overview()">
-        <!-- Tendencia de Actividad -->
-        <div class="section-card flex-2">
-          <div class="card-header">
-            <h3>📈 Actividad Semanal del Consorcio</h3>
-            <span class="card-subtitle">Flujo de generación de conocimiento en las últimas 4 semanas</span>
           </div>
 
-          <div class="trend-table-container">
-            <table class="trend-table">
-              <thead>
-                <tr>
-                  <th>Periodo</th>
-                  <th>Avances Publicados</th>
-                  <th>Debates Abiertos</th>
-                  <th>Artículos Subidos</th>
-                  <th>Acuerdos Formalizados</th>
-                </tr>
-              </thead>
-              <tbody>
-                @for (week of overview()?.weekly_trend; track week.period) {
+          <div class="kpi-card">
+            <div class="kpi-data">
+              <span class="kpi-value">{{ ov.kpis.network_articles ?? ov.kpis.total_papers }}</span>
+              <span class="kpi-label">Artículos en Catálogo</span>
+              <span class="kpi-sub">Biblioteca y Red de factores</span>
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-data">
+              <span class="kpi-value">{{ ov.kpis.tasks_completion_rate }}%</span>
+              <span class="kpi-label">Avance en Tareas</span>
+              <span class="kpi-sub">{{ ov.kpis.total_tasks_completed }} de {{ ov.kpis.total_tasks_completed + ov.kpis.total_tasks_in_progress }} completadas</span>
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-data">
+              <span class="kpi-value">{{ ov.kpis.questionnaire_responses ?? 0 }}</span>
+              <span class="kpi-label">Respuestas Cuestionario</span>
+              <span class="kpi-sub">{{ ov.kpis.network_questions_logged ?? 0 }} consultas a la red</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Desglose por Línea de Trabajo -->
+        <div class="section-card">
+          <div class="card-header">
+            <h3>Progreso por Línea de Trabajo</h3>
+            <span class="card-subtitle">Actividad documental, discusiones y acuerdos en los principales ejes de la red</span>
+          </div>
+
+          <div class="lines-list">
+            @for (line of ov.lines_progress; track line.id) {
+              <div class="line-row">
+                <div class="line-info">
+                  <div class="line-name-wrap">
+                    <span class="line-indicator" [style.background-color]="line.color"></span>
+                    <span class="line-name">{{ line.name }}</span>
+                  </div>
+                  <span class="line-leader">Grupo: <strong>{{ line.leader }}</strong></span>
+                </div>
+
+                <div class="line-metrics">
+                  <div class="metric-pill">{{ line.papers_count }} artículos</div>
+                  <div class="metric-pill">{{ line.advances_count }} discusiones</div>
+                  <div class="metric-pill">{{ line.decisions_count }} acuerdos</div>
+                </div>
+
+                <div class="line-progress-wrap">
+                  <div class="progress-bar-bg">
+                    <div
+                      class="progress-bar-fill"
+                      [style.width.%]="line.tasks_progress_percent"
+                      [style.background-color]="line.color"
+                    ></div>
+                  </div>
+                  <span class="progress-label">{{ line.tasks_progress_percent }}% avance</span>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+
+        <!-- Tendencia Semanal y Estado del Asistente -->
+        <div class="bottom-grid">
+          <div class="section-card flex-2">
+            <div class="card-header">
+              <h3>Actividad Reciente</h3>
+              <span class="card-subtitle">Movimientos registrados en las últimas 4 semanas</span>
+            </div>
+
+            <div class="trend-table-container">
+              <table class="trend-table">
+                <thead>
                   <tr>
-                    <td class="period-cell"><strong>{{ week.period }}</strong></td>
-                    <td><span class="badge blue">+{{ week.advances }}</span></td>
-                    <td><span class="badge gray">{{ week.discussions }}</span></td>
-                    <td><span class="badge green">{{ week.papers_uploaded }}</span></td>
-                    <td><span class="badge purple">{{ week.decisions_agreed }}</span></td>
+                    <th>Periodo</th>
+                    <th>Avances</th>
+                    <th>Conversaciones</th>
+                    <th>Artículos</th>
+                    <th>Acuerdos</th>
                   </tr>
-                }
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  @for (week of ov.weekly_trend; track week.period) {
+                    <tr>
+                      <td class="period-cell"><strong>{{ week.period }}</strong></td>
+                      <td><span class="badge teal">+{{ week.advances }}</span></td>
+                      <td><span class="badge gray">{{ week.discussions }}</span></td>
+                      <td><span class="badge green">{{ week.papers_uploaded }}</span></td>
+                      <td><span class="badge amber">{{ week.decisions_agreed }}</span></td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="section-card flex-1">
+            <div class="card-header">
+              <h3>Estado del Consorcio</h3>
+              <span class="card-subtitle">Participación y resolución de revisiones</span>
+            </div>
+
+            <div class="health-metrics">
+              <div class="health-item">
+                <div class="health-label">
+                  <span>Anotaciones y dudas resueltas</span>
+                  <strong>{{ ov.kpis.resolved_annotations_percent }}%</strong>
+                </div>
+                <div class="progress-bar-bg small">
+                  <div class="progress-bar-fill teal" [style.width.%]="ov.kpis.resolved_annotations_percent"></div>
+                </div>
+              </div>
+
+              <div class="health-item">
+                <div class="health-label">
+                  <span>Investigadores participantes</span>
+                  <strong>{{ ov.kpis.active_researchers }} activos</strong>
+                </div>
+                <p class="health-sub">Colaboración interinstitucional entre INSP, INCMNSZ, INMEGEN, CENAPRECE y C3-UNAM.</p>
+              </div>
+
+              <div class="health-summary-box">
+                <span class="summary-check">✓</span>
+                <div>
+                  <strong>Evidencia trazable</strong>
+                  <p>{{ ov.kpis.rag_indexed_chunks }} fragmentos indexados y 249 referencias vinculadas a la Red de factores.</p>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
-
-        <!-- Métricas de Integración RAG & Discusión -->
-        <div class="section-card flex-1">
-          <div class="card-header">
-            <h3>🤖 Salud del Motor RAG</h3>
-            <span class="card-subtitle">Asistente científico y resolución de pares</span>
-          </div>
-
-          <div class="health-metrics">
-            <div class="health-item">
-              <div class="health-label">
-                <span>Resolución de Anotaciones Críticas</span>
-                <strong>{{ overview()?.kpis?.resolved_annotations_percent }}%</strong>
-              </div>
-              <div class="progress-bar-bg small">
-                <div class="progress-bar-fill emerald" [style.width.%]="overview()?.kpis?.resolved_annotations_percent"></div>
-              </div>
-            </div>
-
-            <div class="health-item">
-              <div class="health-label">
-                <span>Investigadores Participantes</span>
-                <strong>{{ overview()?.kpis?.active_researchers }} activos</strong>
-              </div>
-              <p class="health-sub">Colaboración inter-institucional sinérgica (UNAM, IPN, UAM, Cinvestav).</p>
-            </div>
-
-            <div class="health-summary-box">
-              <span class="summary-check">✓</span>
-              <div>
-                <strong>Aislamiento de Datos por Línea</strong>
-                <p>Cumplimiento del 100% en las políticas de seguridad y aislamiento temático entre laboratorios.</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+      } @else {
+        <div class="section-card loading-state">Cargando métricas de Salud Metabólica...</div>
+      }
     </div>
   `,
   styles: [`
     .analytics-container {
       max-width: 1200px;
       margin: 0 auto;
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      color: #0f172a;
+      font-family: var(--sm-sans, 'IBM Plex Sans', sans-serif);
+      color: var(--sm-ink, #17262E);
       display: flex;
       flex-direction: column;
-      gap: 22px;
+      gap: 20px;
     }
     .analytics-header {
       display: flex;
@@ -190,299 +187,179 @@ import { AnalyticsService, AnalyticsOverview } from '../../core/services/analyti
     }
     .analytics-header h2 {
       margin: 0 0 4px 0;
-      color: #1e3a8a;
-      font-size: 24px;
-      font-weight: 700;
+      font-family: var(--sm-serif, 'Newsreader', Georgia, serif);
+      color: var(--sm-ink, #17262E);
+      font-size: 1.75rem;
+      font-weight: 500;
     }
     .analytics-header p {
       margin: 0;
-      color: #64748b;
-      font-size: 14px;
+      color: var(--sm-muted, #55666D);
+      font-size: 0.9rem;
     }
     .header-actions {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
     }
     .badge-role {
-      background: #eff6ff;
-      color: #1e40af;
-      border: 1px solid #bfdbfe;
+      background: var(--sm-teal-soft, #DCEAEC);
+      color: var(--sm-teal, #0E5A6B);
+      border: 1px solid #BCD6DB;
       padding: 6px 12px;
       border-radius: 6px;
-      font-size: 12px;
+      font-size: 0.78rem;
       font-weight: 600;
     }
     .btn-refresh {
       background: #ffffff;
-      border: 1px solid #cbd5e1;
+      border: 1px solid var(--sm-line, #C9D5D6);
       padding: 7px 14px;
       border-radius: 6px;
-      font-size: 13px;
+      font-size: 0.82rem;
       font-weight: 600;
-      color: #334155;
+      color: var(--sm-teal, #0E5A6B);
       cursor: pointer;
-      transition: background 0.15s;
     }
     .btn-refresh:hover {
-      background: #f1f5f9;
+      background: var(--sm-teal-soft, #DCEAEC);
     }
 
-    /* KPI Grid */
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 16px;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 14px;
     }
     .kpi-card {
       background: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-radius: 12px;
+      border: 1px solid var(--sm-line, #C9D5D6);
+      border-top: 3px solid var(--sm-teal, #0E5A6B);
+      border-radius: 10px;
       padding: 18px 20px;
       display: flex;
       align-items: center;
-      gap: 16px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+      gap: 14px;
     }
-    .kpi-icon {
-      font-size: 32px;
-      line-height: 1;
-    }
-    .kpi-data {
-      display: flex;
-      flex-direction: column;
-    }
+    .kpi-icon { font-size: 28px; line-height: 1; }
+    .kpi-data { display: flex; flex-direction: column; }
     .kpi-value {
-      font-size: 26px;
-      font-weight: 800;
-      color: #0f172a;
+      font-family: var(--sm-serif, 'Newsreader', Georgia, serif);
+      font-size: 1.7rem;
+      font-weight: 600;
+      color: var(--sm-teal, #0E5A6B);
       line-height: 1.1;
     }
-    .kpi-label {
-      font-size: 13px;
-      font-weight: 600;
-      color: #334155;
-      margin-top: 2px;
-    }
-    .kpi-sub {
-      font-size: 11px;
-      color: #64748b;
-      margin-top: 2px;
-    }
+    .kpi-label { font-size: 0.84rem; font-weight: 600; color: var(--sm-ink, #17262E); margin-top: 2px; }
+    .kpi-sub { font-size: 0.74rem; color: var(--sm-muted, #55666D); margin-top: 2px; }
 
-    /* Section Cards */
     .section-card {
       background: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-radius: 12px;
-      padding: 20px 24px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+      border: 1px solid var(--sm-line, #C9D5D6);
+      border-radius: 10px;
+      padding: 20px 22px;
     }
-    .card-header {
-      margin-bottom: 18px;
+    .loading-state {
+      text-align: center;
+      color: var(--sm-muted, #55666D);
+      padding: 36px;
     }
+    .card-header { margin-bottom: 16px; }
     .card-header h3 {
       margin: 0 0 4px 0;
-      font-size: 18px;
-      color: #1e3a8a;
-      font-weight: 700;
+      font-family: var(--sm-serif, 'Newsreader', Georgia, serif);
+      font-size: 1.25rem;
+      color: var(--sm-ink, #17262E);
+      font-weight: 500;
     }
-    .card-subtitle {
-      font-size: 13px;
-      color: #64748b;
-    }
+    .card-subtitle { font-size: 0.82rem; color: var(--sm-muted, #55666D); }
 
-    /* Lines Progress List */
-    .lines-list {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
+    .lines-list { display: flex; flex-direction: column; gap: 12px; }
     .line-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
       padding: 12px 16px;
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
+      background: var(--sm-bg, #F3F6F5);
+      border: 1px solid var(--sm-line, #C9D5D6);
       border-radius: 8px;
-      gap: 16px;
+      gap: 14px;
       flex-wrap: wrap;
     }
-    .line-info {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      min-width: 280px;
-    }
-    .line-name-wrap {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .line-indicator {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-    }
-    .line-name {
-      font-weight: 700;
-      font-size: 14px;
-      color: #0f172a;
-    }
-    .line-leader {
-      font-size: 12px;
-      color: #64748b;
-    }
-    .line-metrics {
-      display: flex;
-      gap: 8px;
-    }
+    .line-info { display: flex; flex-direction: column; gap: 3px; min-width: 260px; }
+    .line-name-wrap { display: flex; align-items: center; gap: 8px; }
+    .line-indicator { width: 10px; height: 10px; border-radius: 50%; }
+    .line-name { font-weight: 600; font-size: 0.9rem; color: var(--sm-ink, #17262E); }
+    .line-leader { font-size: 0.78rem; color: var(--sm-muted, #55666D); }
+    .line-metrics { display: flex; gap: 8px; flex-wrap: wrap; }
     .metric-pill {
       background: #ffffff;
-      border: 1px solid #cbd5e1;
+      border: 1px solid var(--sm-line, #C9D5D6);
       padding: 4px 10px;
       border-radius: 6px;
-      font-size: 12px;
+      font-size: 0.76rem;
       font-weight: 500;
-      color: #334155;
+      color: var(--sm-ink, #17262E);
     }
-    .line-progress-wrap {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 200px;
-    }
-    .progress-bar-bg {
-      flex: 1;
-      height: 8px;
-      background: #e2e8f0;
-      border-radius: 4px;
-      overflow: hidden;
-    }
+    .line-progress-wrap { display: flex; align-items: center; gap: 10px; min-width: 190px; }
+    .progress-bar-bg { flex: 1; height: 8px; background: #DCE5E6; border-radius: 4px; overflow: hidden; }
     .progress-bar-bg.small { height: 6px; }
-    .progress-bar-fill {
-      height: 100%;
-      border-radius: 4px;
-      transition: width 0.3s ease;
-    }
-    .progress-bar-fill.emerald { background: #059669; }
-    .progress-label {
-      font-size: 12px;
-      font-weight: 700;
-      color: #0f172a;
-      min-width: 60px;
-      text-align: right;
-    }
+    .progress-bar-fill { height: 100%; border-radius: 4px; transition: width 0.3s ease; }
+    .progress-bar-fill.teal { background: var(--sm-teal, #0E5A6B); }
+    .progress-label { font-size: 0.78rem; font-weight: 600; color: var(--sm-ink, #17262E); min-width: 68px; text-align: right; }
 
-    /* Bottom Grid */
-    .bottom-grid {
-      display: flex;
-      gap: 20px;
-      flex-wrap: wrap;
-    }
-    .flex-2 { flex: 2; min-width: 450px; }
-    .flex-1 { flex: 1; min-width: 300px; }
+    .bottom-grid { display: flex; gap: 18px; flex-wrap: wrap; }
+    .flex-2 { flex: 2; min-width: 420px; }
+    .flex-1 { flex: 1; min-width: 290px; }
 
-    /* Trend Table */
-    .trend-table-container {
-      overflow-x: auto;
-    }
-    .trend-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13px;
-    }
+    .trend-table-container { overflow-x: auto; }
+    .trend-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
     .trend-table th {
       text-align: left;
       padding: 10px 12px;
-      background: #f8fafc;
-      border-bottom: 2px solid #e2e8f0;
-      color: #475569;
+      background: var(--sm-bg, #F3F6F5);
+      border-bottom: 1px solid var(--sm-line, #C9D5D6);
+      color: var(--sm-muted, #55666D);
       font-weight: 600;
+      font-size: 0.78rem;
     }
-    .trend-table td {
-      padding: 12px;
-      border-bottom: 1px solid #f1f5f9;
-      color: #334155;
-    }
-    .period-cell { color: #0f172a; }
-    .badge {
-      padding: 2px 8px;
-      border-radius: 4px;
-      font-weight: 700;
-      font-size: 11px;
-    }
-    .badge.blue { background: #dbeafe; color: #1e40af; }
-    .badge.gray { background: #f1f5f9; color: #475569; }
-    .badge.green { background: #d1fae5; color: #065f46; }
-    .badge.purple { background: #f3e8ff; color: #6b21a8; }
+    .trend-table td { padding: 11px 12px; border-bottom: 1px solid #E8EFEF; }
+    .period-cell { color: var(--sm-ink, #17262E); }
+    .badge { padding: 2px 8px; border-radius: 4px; font-weight: 600; font-size: 0.75rem; }
+    .badge.teal { background: var(--sm-teal-soft, #DCEAEC); color: var(--sm-teal, #0E5A6B); }
+    .badge.gray { background: var(--sm-bg, #F3F6F5); color: var(--sm-muted, #55666D); }
+    .badge.green { background: #E3F3EA; color: #1A6B42; }
+    .badge.amber { background: var(--sm-amber-soft, #F7EBC8); color: #7A5210; }
 
-    /* Health Metrics */
-    .health-metrics {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-    .health-item {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .health-label {
-      display: flex;
-      justify-content: space-between;
-      font-size: 13px;
-      color: #334155;
-      font-weight: 600;
-    }
-    .health-sub {
-      margin: 0;
-      font-size: 12px;
-      color: #64748b;
-      line-height: 1.4;
-    }
+    .health-metrics { display: flex; flex-direction: column; gap: 16px; }
+    .health-item { display: flex; flex-direction: column; gap: 6px; }
+    .health-label { display: flex; justify-content: space-between; font-size: 0.84rem; color: var(--sm-ink, #17262E); font-weight: 600; }
+    .health-sub { margin: 0; font-size: 0.8rem; color: var(--sm-muted, #55666D); line-height: 1.45; }
     .health-summary-box {
-      background: #f0fdf4;
-      border: 1px solid #bbf7d0;
+      background: var(--sm-teal-soft, #DCEAEC);
+      border: 1px solid #BCD6DB;
       border-radius: 8px;
       padding: 12px 14px;
       display: flex;
       gap: 10px;
       align-items: flex-start;
-      margin-top: 8px;
     }
-    .summary-check {
-      color: #16a34a;
-      font-weight: 800;
-      font-size: 16px;
-    }
-    .health-summary-box strong {
-      font-size: 12px;
-      color: #166534;
-      display: block;
-      margin-bottom: 2px;
-    }
-    .health-summary-box p {
-      margin: 0;
-      font-size: 11px;
-      color: #15803d;
-      line-height: 1.3;
-    }
+    .summary-check { color: var(--sm-teal, #0E5A6B); font-weight: 700; font-size: 16px; }
+    .health-summary-box strong { font-size: 0.82rem; color: var(--sm-teal-deep, #0A4756); display: block; margin-bottom: 2px; }
+    .health-summary-box p { margin: 0; font-size: 0.78rem; color: var(--sm-ink, #17262E); line-height: 1.35; }
   `]
 })
 export class ConsortiumAnalyticsComponent implements OnInit {
   private analyticsService = inject(AnalyticsService);
   overview = signal<AnalyticsOverview | null>(null);
 
-  ngOnInit() {
+  ngOnInit(): void {
     this.loadAnalytics();
   }
 
-  loadAnalytics() {
+  loadAnalytics(): void {
     this.analyticsService.getOverview().subscribe({
-      next: (data) => this.overview.set(data),
-      error: () => {}
+      next: (data: AnalyticsOverview) => this.overview.set(data),
+      error: () => { }
     });
   }
 }

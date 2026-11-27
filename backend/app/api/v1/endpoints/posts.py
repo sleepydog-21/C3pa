@@ -129,7 +129,7 @@ mock_posts_db: Dict[str, Dict[str, Any]] = {
             "avatar_url": "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=150&q=80",
             "institution_name": "Inst. de Nanotecnología Aplicada"
         },
-        "title": "📢 Convocatoria: Cierre del primer hito trimestral y compilación de boletín",
+        "title": "Convocatoria: Cierre del primer hito trimestral y compilación de boletín",
         "content_markdown": "Recordatorio a todos los líderes de línea y socios colaboradores: el próximo viernes generaremos el **Boletín Consolidado con el Asistente IA**. Por favor asegúrense de registrar sus acuerdos y subir los papers y fotografías experimentales correspondientes a este período.",
         "post_type": "ANNOUNCEMENT",
         "reactions": {"interesting": 8, "validated": 5, "key_idea": 1},
@@ -163,7 +163,7 @@ mock_posts_db: Dict[str, Dict[str, Any]] = {
             "avatar_url": "https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=150&q=80",
             "institution_name": "Facultad de Medicina y Ciencias de la Salud"
         },
-        "title": "❓ Pregunta Metodológica: Ensayo MTT vs Azul de Alamar en muestras de alta absorción",
+        "title": "Pregunta Metodológica: Ensayo MTT vs Azul de Alamar en muestras de alta absorción",
         "content_markdown": "¿Alguien del grupo ha comparado la lectura de absorbancia con formazán en matrices porosas de celulosa? Notamos que el formazán insoluble tiende a atraparse mecánicamente en la red fibrilar, distorsionando la lectura del espectrofotómetro. Sugiero evaluar resazurina (Alamar Blue) para medir fluorescencia en medio líquido directo.",
         "post_type": "QUESTION",
         "reactions": {"interesting": 5, "validated": 2, "key_idea": 7},

@@ -65,7 +65,7 @@ declare const window: any;
               (click)="setDisplayMode('CONTINUOUS')"
               title="Vista en cascada continua (scroll vertical)"
             >
-              📜 Continuo
+              Continuo
             </button>
             <button
               class="tb-btn mode"
@@ -73,7 +73,7 @@ declare const window: any;
               (click)="setDisplayMode('SINGLE')"
               title="Página a página (lectura individual)"
             >
-              📄 1 Página
+              1 Página
             </button>
           </div>
         </div>
@@ -84,13 +84,13 @@ declare const window: any;
             (click)="triggerAnnotation()"
             title="Crear o dictar anotación científica sobre esta página"
           >
-            💬 Anotar
+            Anotar
           </button>
 
           <div class="zoom-stepper">
-            <button class="tb-btn" (click)="changeZoom(-0.15)" title="Reducir zoom">🔍 -</button>
+            <button class="tb-btn" (click)="changeZoom(-0.15)" title="Reducir zoom"> -</button>
             <span class="zoom-pct">{{ (zoomScale() * 100) | number:'1.0-0' }}%</span>
-            <button class="tb-btn" (click)="changeZoom(0.15)" title="Aumentar zoom">🔍 +</button>
+            <button class="tb-btn" (click)="changeZoom(0.15)" title="Aumentar zoom"> +</button>
             <button class="tb-btn" (click)="fitToWidth()" title="Ajustar al ancho de la pantalla">↔ Ajustar Ancho</button>
             <button class="tb-btn" (click)="resetZoom()" title="Tamaño óptimo 100%">100%</button>
           </div>
@@ -109,7 +109,7 @@ declare const window: any;
           [style.top.px]="floatingAnnotateY()"
           (click)="triggerAnnotationFromSelection()"
         >
-          💬 Anotar fragmento seleccionado
+          Anotar fragmento seleccionado
         </button>
       }
 
@@ -125,7 +125,7 @@ declare const window: any;
       @if (errorMessage()) {
         <div class="pdf-error-overlay">
           <div class="error-card">
-            <span class="error-icon">⚠️</span>
+            <span class="error-icon"></span>
             <h4>No fue posible renderizar el PDF en el visor directo</h4>
             <p>{{ errorMessage() }}</p>
             <div class="error-actions">
@@ -133,7 +133,7 @@ declare const window: any;
                 ↗ Abrir en Nueva Pestaña
               </a>
               <a [href]="pdfUrl() + '?download=true'" class="btn-error-action">
-                ⬇️ Descargar Archivo
+                ⬇ Descargar Archivo
               </a>
             </div>
           </div>
@@ -612,7 +612,7 @@ export class PdfCanvasViewerComponent implements AfterViewInit, OnDestroy {
 
     try {
       if (!window.pdfjsLib.GlobalWorkerOptions.workerSrc) {
-        window.pdfjsLib.GlobalWorkerOptions.workerSrc = '/assets/pdfjs/pdf.worker.min.js';
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'assets/pdfjs/pdf.worker.min.js';
       }
       this.statusMessage.set('Descargando páginas del PDF original...');
       const loadingTask = window.pdfjsLib.getDocument({

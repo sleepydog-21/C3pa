@@ -28,7 +28,7 @@ import { VerifyTokenResponse, RegisterByInviteRequest, UserRegisteredResponse } 
 
         <!-- Token Inválido o Expirado -->
         <div *ngIf="!isVerifying && inviteData && !inviteData.valid" class="error-box">
-          <div class="error-icon">⚠️</div>
+          <div class="error-icon"></div>
           <h3>Enlace No Válido o Expirado</h3>
           <p>
             Este token de invitación ya fue utilizado previamente o ha superado su fecha de vigencia institucional.
@@ -42,7 +42,7 @@ import { VerifyTokenResponse, RegisterByInviteRequest, UserRegisteredResponse } 
         <div *ngIf="!isVerifying && inviteData && inviteData.valid && !registeredUser" class="invite-valid-content">
           <div class="info-prefilled-card">
             <div class="badge-row">
-              <span class="secure-badge">🛡️ Invitación Verificada</span>
+              <span class="secure-badge">Invitación Verificada</span>
               <span class="role-badge">{{ inviteData.role }}</span>
             </div>
             <div class="details-grid">
@@ -149,7 +149,7 @@ import { VerifyTokenResponse, RegisterByInviteRequest, UserRegisteredResponse } 
 
         <!-- Registro Exitoso -->
         <div *ngIf="registeredUser" class="success-box">
-          <div class="success-icon">🎉</div>
+          <div class="success-icon"></div>
           <h3>¡Bienvenida(o) al Consorcio!</h3>
           <p class="welcome-name">{{ registeredUser.full_name }}</p>
           <p class="welcome-meta">
@@ -158,7 +158,7 @@ import { VerifyTokenResponse, RegisterByInviteRequest, UserRegisteredResponse } 
           <p class="success-msg">{{ registeredUser.message }}</p>
 
           <button (click)="onSuccess.emit(registeredUser)" class="btn-start">
-            🚀 Entrar al Espacio de Trabajo
+            Entrar al Espacio de Trabajo
           </button>
         </div>
       </div>

@@ -23,6 +23,13 @@ export interface NotificationItem {
   is_mention?: boolean;
   is_resolved?: boolean;
   action_required?: string;
+  replies?: Array<{
+    id: string;
+    author_name: string;
+    author_avatar: string;
+    content: string;
+    created_at: string;
+  }>;
 }
 
 @Injectable({
@@ -31,7 +38,7 @@ export interface NotificationItem {
 export class NotificationService {
   private http = inject(HttpClient);
   private authService = inject(AuthService);
-  private apiUrl = '/api/v1/notifications';
+  private apiUrl = 'api/v1/notifications';
 
   notifications = signal<NotificationItem[]>([]);
   unreadCount = computed(() => this.notifications().filter(n => !n.is_read).length);
@@ -116,12 +123,21 @@ export class NotificationService {
       content,
       resolve_after_reply: resolveAfter
     }, { headers }).pipe(
-      tap(() => {
+      tap((res) => {
+        const newReply = res?.reply || {
+          id: 'rep-' + Date.now(),
+          author_name: this.authService.currentUser()?.full_name || 'Dra. Elena Ramos',
+          author_avatar: this.authService.currentUser()?.avatar_url || 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=150&q=80',
+          content: content.trim(),
+          created_at: 'Hace un momento'
+        };
+
         this.notifications.update(list =>
           list.map(n => n.id === id ? {
             ...n,
             is_read: true,
-            is_resolved: resolveAfter ? true : n.is_resolved
+            is_resolved: resolveAfter ? true : n.is_resolved,
+            replies: [...(n.replies || []), newReply]
           } : n)
         );
       })

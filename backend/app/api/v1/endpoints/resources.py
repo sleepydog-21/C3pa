@@ -433,7 +433,7 @@ async def upload_batch_resources(
         title = custom_item.get("title") or auto_meta.get("title") or file.filename or f"Artículo {idx + 1}"
         doi_val = custom_item.get("doi") or auto_meta.get("doi")
 
-        # 🔍 Comprobación y omisión automática de duplicados
+        #  Comprobación y omisión automática de duplicados
         existing_dup = find_duplicate_resource(space_id, checksum, doi_val, title)
         if existing_dup:
             duplicates_skipped += 1
@@ -645,20 +645,50 @@ async def reindex_resource(
     }
 
 
+def _find_sm_biblioteca_pdf(resource_id: str):
+    """Busca un PDF de la biblioteca de Salud Metabólica (ej. B042*.pdf) en SM_PDF_DIR / /app/biblioteca."""
+    import re
+    from pathlib import Path
+    if not re.match(r"^B\d{3}$", resource_id, re.I):
+        return None
+    bid = resource_id.upper()
+    candidates = [
+        os.environ.get("SM_PDF_DIR", ""),
+        "/app/biblioteca",
+        os.path.join(settings.LOCAL_STORAGE_DIR, "sm_pdfs"),
+    ]
+    pat = re.compile(rf"(?<![A-Za-z0-9]){re.escape(bid)}(?!\d)", re.I)
+    for folder in candidates:
+        if folder and os.path.isdir(folder):
+            for p in sorted(Path(folder).rglob("*.pdf")):
+                if pat.search(p.name):
+                    return p
+    return None
+
+
 @router.get("/{resource_id}/file")
 async def download_resource_file(
     resource_id: str,
     download: bool = False
 ):
-    """Descarga o visualiza el archivo físico original."""
+    """Descarga o visualiza el archivo físico original (incluye PDFs B001-B249 en ./biblioteca)."""
+    disposition = "attachment" if download else "inline"
+
     if resource_id not in mock_resources_db:
+        bib_pdf = _find_sm_biblioteca_pdf(resource_id)
+        if bib_pdf:
+            return FileResponse(
+                path=str(bib_pdf),
+                media_type="application/pdf",
+                filename=bib_pdf.name,
+                content_disposition_type=disposition
+            )
         raise HTTPException(status_code=404, detail="Recurso no encontrado.")
 
     res = mock_resources_db[resource_id]
     abs_path = storage_service.get_absolute_path(res["storage_path"])
 
     safe_title = res['title'].replace('/', '-').replace('\\', '-').replace(':', '-')
-    disposition = "attachment" if download else "inline"
 
     return FileResponse(
         path=str(abs_path),

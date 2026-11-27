@@ -13,7 +13,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
       <!-- Encabezado Institucional -->
       <div class="calendar-header">
         <div>
-          <h2>📅 Calendario Científico y Cronograma de Hitos</h2>
+          <h2>Calendario Científico y Cronograma de Hitos</h2>
           <p>Trazabilidad temporal de reuniones colegiadas, entrega de muestras inter-laboratorio y plazos de acuerdos.</p>
         </div>
         <button class="btn-create-event" (click)="openCreateModal()">
@@ -27,7 +27,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
         <div class="filter-group">
           <label>Línea Temática:</label>
           <select [(ngModel)]="selectedSpace" (change)="loadEvents()">
-            <option value="all">🌐 Todas las Líneas</option>
+            <option value="all">Todas las Líneas</option>
             <option value="space-general">Consorcio General</option>
             <option value="space-linea1">Línea 1: Nanocelulosa y Síntesis</option>
             <option value="space-linea2">Línea 2: Biomateriales y Citotoxicidad</option>
@@ -49,28 +49,28 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
             [class.active]="selectedType === 'SAMPLE_DELIVERY'"
             (click)="setTypeFilter('SAMPLE_DELIVERY')"
           >
-            🧪 Entrega de Muestras
+            Entrega de Muestras
           </button>
           <button
             class="chip-btn"
             [class.active]="selectedType === 'MEETING'"
             (click)="setTypeFilter('MEETING')"
           >
-            🔬 Reunión Técnica
+            Reunión Técnica
           </button>
           <button
             class="chip-btn"
             [class.active]="selectedType === 'DEADLINE'"
             (click)="setTypeFilter('DEADLINE')"
           >
-            📌 Límite de Acuerdo
+            Límite de Acuerdo
           </button>
           <button
             class="chip-btn"
             [class.active]="selectedType === 'CONVOCATORIA'"
             (click)="setTypeFilter('CONVOCATORIA')"
           >
-            📢 Convocatoria
+            Convocatoria
           </button>
         </div>
       </div>
@@ -99,23 +99,23 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
 
               <div class="event-footer-meta">
                 <span class="event-location" *ngIf="evt.location_or_url">
-                  📍 {{ evt.location_or_url }}
+                  {{ evt.location_or_url }}
                 </span>
                 <span class="event-responsible" *ngIf="evt.responsible_name">
-                  👤 Responsable: <strong>{{ evt.responsible_name }}</strong>
+                  Responsable: <strong>{{ evt.responsible_name }}</strong>
                 </span>
               </div>
             </div>
 
             <div class="event-actions-col">
               <button class="btn-delete-event" (click)="deleteEvent(evt.id)" title="Eliminar evento">
-                🗑️
+                
               </button>
             </div>
           </div>
         } @empty {
           <div class="empty-events-box">
-            <span class="empty-icon">📅</span>
+            <span class="empty-icon"></span>
             <h3>No hay eventos programados en este filtro</h3>
             <p>Utiliza el botón superior para agendar una reunión técnica, entrega de muestras o fecha límite de hito.</p>
           </div>
@@ -151,10 +151,10 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
               <div class="form-group flex-1">
                 <label>Tipo de Evento:</label>
                 <select [(ngModel)]="newEventType">
-                  <option value="SAMPLE_DELIVERY">🧪 Entrega de Muestras / Lotes</option>
-                  <option value="MEETING">🔬 Reunión Técnica de Línea</option>
-                  <option value="DEADLINE">📌 Fecha Límite de Acuerdo / Tarea</option>
-                  <option value="CONVOCATORIA">📢 Convocatoria de Financiamiento</option>
+                  <option value="SAMPLE_DELIVERY">Entrega de Muestras / Lotes</option>
+                  <option value="MEETING">Reunión Técnica de Línea</option>
+                  <option value="DEADLINE">Fecha Límite de Acuerdo / Tarea</option>
+                  <option value="CONVOCATORIA">Convocatoria de Financiamiento</option>
                 </select>
               </div>
 
@@ -227,7 +227,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
       max-width: 1200px;
       margin: 0 auto;
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      color: #0f172a;
+      color: #17262E;
       display: flex;
       flex-direction: column;
       gap: 20px;
@@ -241,17 +241,17 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
     }
     .calendar-header h2 {
       margin: 0 0 4px 0;
-      color: #1e3a8a;
+      color: #0A4756;
       font-size: 24px;
       font-weight: 700;
     }
     .calendar-header p {
       margin: 0;
-      color: #64748b;
+      color: #55666D;
       font-size: 14px;
     }
     .btn-create-event {
-      background: #1e3a8a;
+      background: #0A4756;
       color: #ffffff;
       border: none;
       padding: 10px 18px;
@@ -262,7 +262,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
       transition: background 0.15s;
     }
     .btn-create-event:hover {
-      background: #1d4ed8;
+      background: #0E5A6B;
     }
     .filter-toolbar {
       display: flex;
@@ -284,12 +284,12 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
       color: #475569;
     }
     .filter-group select {
-      background: #f8fafc;
+      background: #F3F6F5;
       border: 1px solid #cbd5e1;
       padding: 6px 12px;
       border-radius: 6px;
       font-size: 13px;
-      color: #0f172a;
+      color: #17262E;
       outline: none;
     }
     .filter-chips {
@@ -299,7 +299,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
       flex-wrap: wrap;
     }
     .chip-btn {
-      background: #f8fafc;
+      background: #F3F6F5;
       border: 1px solid #cbd5e1;
       padding: 6px 12px;
       border-radius: 20px;
@@ -313,9 +313,9 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
       background: #e2e8f0;
     }
     .chip-btn.active {
-      background: #1e40af;
+      background: #0E5A6B;
       color: #ffffff;
-      border-color: #1e40af;
+      border-color: #0E5A6B;
       font-weight: 600;
     }
     .events-timeline {
@@ -340,7 +340,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
       box-shadow: 0 4px 12px rgba(0,0,0,0.06);
     }
     .event-card.sample_delivery { border-left-color: #059669; }
-    .event-card.meeting { border-left-color: #1e40af; }
+    .event-card.meeting { border-left-color: #0E5A6B; }
     .event-card.deadline { border-left-color: #d97706; }
     .event-card.convocatoria { border-left-color: #7c3aed; }
 
@@ -356,13 +356,13 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
     .event-day {
       font-size: 26px;
       font-weight: 800;
-      color: #0f172a;
+      color: #17262E;
       line-height: 1;
     }
     .event-month {
       font-size: 11px;
       font-weight: 700;
-      color: #64748b;
+      color: #55666D;
       margin-top: 2px;
     }
     .event-hour, .event-allday {
@@ -392,8 +392,8 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
       letter-spacing: 0.4px;
     }
     .event-type-pill.sample_delivery { background: #d1fae5; color: #065f46; }
-    .event-type-pill.meeting { background: #dbeafe; color: #1e40af; }
-    .event-type-pill.deadline { background: #fef3c7; color: #92400e; }
+    .event-type-pill.meeting { background: #DCEAEC; color: #0E5A6B; }
+    .event-type-pill.deadline { background: #F7EBC8; color: #92400e; }
     .event-type-pill.convocatoria { background: #f3e8ff; color: #6b21a8; }
 
     .event-space-pill {
@@ -406,7 +406,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
     .event-title {
       margin: 0;
       font-size: 16px;
-      color: #0f172a;
+      color: #17262E;
       font-weight: 700;
     }
     .event-desc {
@@ -420,7 +420,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
       align-items: center;
       gap: 16px;
       font-size: 12px;
-      color: #64748b;
+      color: #55666D;
       margin-top: 4px;
       flex-wrap: wrap;
     }
@@ -441,7 +441,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
       border-radius: 12px;
       padding: 50px 20px;
       text-align: center;
-      color: #64748b;
+      color: #55666D;
     }
     .empty-icon { font-size: 40px; margin-bottom: 8px; display: inline-block; }
 
@@ -464,15 +464,15 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
       overflow: hidden;
     }
     .modal-header {
-      background: #f8fafc;
+      background: #F3F6F5;
       padding: 16px 20px;
       border-bottom: 1px solid #e2e8f0;
       display: flex;
       justify-content: space-between;
       align-items: center;
     }
-    .modal-header h3 { margin: 0; font-size: 17px; color: #1e3a8a; }
-    .btn-close { background: none; border: none; font-size: 18px; cursor: pointer; color: #64748b; }
+    .modal-header h3 { margin: 0; font-size: 17px; color: #0A4756; }
+    .btn-close { background: none; border: none; font-size: 18px; cursor: pointer; color: #55666D; }
     .modal-body { padding: 20px; display: flex; flex-direction: column; gap: 14px; max-height: 70vh; overflow-y: auto; }
     .form-group { display: flex; flex-direction: column; gap: 6px; }
     .form-group label { font-size: 12px; font-weight: 600; color: #334155; }
@@ -481,13 +481,13 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
       border: 1px solid #cbd5e1;
       border-radius: 6px;
       font-size: 13px;
-      color: #0f172a;
+      color: #17262E;
       outline: none;
     }
     .form-row { display: flex; gap: 12px; }
     .flex-1 { flex: 1; }
     .modal-footer {
-      background: #f8fafc;
+      background: #F3F6F5;
       padding: 14px 20px;
       border-top: 1px solid #e2e8f0;
       display: flex;
@@ -503,7 +503,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
       cursor: pointer;
     }
     .btn-save {
-      background: #1e3a8a;
+      background: #0A4756;
       color: #ffffff;
       border: none;
       padding: 8px 18px;
@@ -512,7 +512,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
       font-weight: 600;
       cursor: pointer;
     }
-    .btn-save:hover { background: #1d4ed8; }
+    .btn-save:hover { background: #0E5A6B; }
     .field-label-row {
       display: flex;
       justify-content: space-between;
@@ -572,10 +572,10 @@ export class ScientificCalendarComponent implements OnInit {
 
   getTypeLabel(type: string): string {
     switch (type) {
-      case 'SAMPLE_DELIVERY': return '🧪 Entrega de Muestras';
-      case 'MEETING': return '🔬 Reunión Técnica';
-      case 'DEADLINE': return '📌 Límite de Acuerdo';
-      case 'CONVOCATORIA': return '📢 Convocatoria';
+      case 'SAMPLE_DELIVERY': return 'Entrega de Muestras';
+      case 'MEETING': return 'Reunión Técnica';
+      case 'DEADLINE': return 'Límite de Acuerdo';
+      case 'CONVOCATORIA': return 'Convocatoria';
       default: return 'Evento';
     }
   }

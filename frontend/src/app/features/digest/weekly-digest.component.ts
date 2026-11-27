@@ -14,7 +14,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
       <!-- Encabezado de la Sección -->
       <div class="digest-header">
         <div class="header-left">
-          <div class="header-icon">📰</div>
+          <div class="header-icon"></div>
           <div>
             <h2>Boletín Semanal Asistido por IA</h2>
             <p>Síntesis automatizada con GPT-4o-mini de publicaciones, acuerdos formales y nuevos materiales bibliográficos.</p>
@@ -23,14 +23,14 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
 
         <div class="header-actions">
           <select [(ngModel)]="selectedSpaceId" (change)="onSpaceChange()" class="dark-select">
-            <option value="all">🌐 Todas las Líneas (Consorcio Completo)</option>
-            <option value="space-biomed">🧬 Biomedicina y Oncología Molecular</option>
-            <option value="space-nanotech">🔬 Nanotecnología y Nuevos Materiales</option>
-            <option value="space-genomics">💻 Genómica Computacional y Bioinformática</option>
+            <option value="all">Todas las Líneas (Consorcio Completo)</option>
+            <option value="space-biomed">Biomedicina y Oncología Molecular</option>
+            <option value="space-nanotech">Nanotecnología y Nuevos Materiales</option>
+            <option value="space-genomics">Genómica Computacional y Bioinformática</option>
           </select>
 
           <button (click)="generateNewDigest()" [disabled]="isGenerating" class="btn-generate">
-            <span *ngIf="!isGenerating">⚡ Redactar Borrador con GPT</span>
+            <span *ngIf="!isGenerating">Redactar Borrador con GPT</span>
             <span *ngIf="isGenerating" class="generating-text">
               <span class="spinner-sm"></span> Sintetizando actividad...
             </span>
@@ -43,7 +43,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
         <!-- Sidebar: Historial de Boletines -->
         <aside class="history-sidebar">
           <div class="sidebar-title">
-            <span>📅 Archivo de Boletines</span>
+            <span>Archivo de Boletines</span>
             <span class="badge-count">{{ digests().length }}</span>
           </div>
 
@@ -57,16 +57,16 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
               <div class="thumb-header">
                 <span class="thumb-space">{{ item.space_name }}</span>
                 <span class="thumb-status" [ngClass]="item.status.toLowerCase()">
-                  {{ item.status === 'DRAFT' ? '🟡 Borrador' : '🟢 Publicado' }}
+                  {{ item.status === 'DRAFT' ? 'Borrador' : 'Publicado' }}
                 </span>
               </div>
               <div class="thumb-dates">
                 {{ item.week_start_date | date:'dd MMM' }} — {{ item.week_end_date | date:'dd MMM, yyyy' }}
               </div>
               <div class="thumb-metrics">
-                <span>💬 {{ item.metrics.comments_count }} coms</span>
-                <span>📑 {{ item.metrics.resources_count }} docs</span>
-                <span>📌 {{ item.metrics.decisions_count || 1 }} acuerdos</span>
+                <span>{{ item.metrics.comments_count }} coms</span>
+                <span>{{ item.metrics.resources_count }} docs</span>
+                <span>{{ item.metrics.decisions_count || 1 }} acuerdos</span>
               </div>
             </div>
           </div>
@@ -78,7 +78,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
           <div class="digest-top-bar">
             <div class="status-meta">
               <span class="status-pill" [ngClass]="currentDigest()!.status.toLowerCase()">
-                {{ currentDigest()!.status === 'DRAFT' ? '🟡 Borrador preliminar' : '🟢 Publicado formalmente' }}
+                {{ currentDigest()!.status === 'DRAFT' ? 'Borrador preliminar' : 'Publicado formalmente' }}
               </span>
               <span class="space-title-tag">{{ currentDigest()!.space_name }}</span>
               <span class="date-range">
@@ -94,14 +94,14 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
                   (click)="isEditMode = false"
                   class="btn-toggle"
                 >
-                  👁️ Vista Previa
+                  Vista Previa
                 </button>
                 <button
                   [class.active]="isEditMode"
                   (click)="isEditMode = true"
                   class="btn-toggle"
                 >
-                  ✏️ Editar Markdown
+                  Editar Markdown
                 </button>
               </div>
 
@@ -112,7 +112,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
                 [disabled]="isSaving"
                 class="btn-save"
               >
-                💾 Guardar Cambios
+                Guardar Cambios
               </button>
 
               <!-- Botón Publicar si está en borrador -->
@@ -122,7 +122,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
                 [disabled]="isPublishing"
                 class="btn-publish"
               >
-                🚀 Publicar al Consorcio
+                Publicar al Consorcio
               </button>
             </div>
           </div>
@@ -130,7 +130,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
           <!-- Métricas Resumen de la Semana -->
           <div class="metrics-grid">
             <div class="metric-card">
-              <div class="metric-icon">📋</div>
+              <div class="metric-icon"></div>
               <div class="metric-info">
                 <span class="metric-val">{{ currentDigest()!.metrics.posts_count }}</span>
                 <span class="metric-lbl">Publicaciones Técnicas</span>
@@ -138,7 +138,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
             </div>
 
             <div class="metric-card">
-              <div class="metric-icon">💬</div>
+              <div class="metric-icon"></div>
               <div class="metric-info">
                 <span class="metric-val">{{ currentDigest()!.metrics.comments_count }}</span>
                 <span class="metric-lbl">Comentarios & Debates</span>
@@ -146,7 +146,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
             </div>
 
             <div class="metric-card">
-              <div class="metric-icon">📚</div>
+              <div class="metric-icon"></div>
               <div class="metric-info">
                 <span class="metric-val">{{ currentDigest()!.metrics.resources_count }}</span>
                 <span class="metric-lbl">Papers y Recursos</span>
@@ -154,7 +154,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
             </div>
 
             <div class="metric-card">
-              <div class="metric-icon">👥</div>
+              <div class="metric-icon"></div>
               <div class="metric-info">
                 <span class="metric-val">{{ currentDigest()!.metrics.active_users_count }}</span>
                 <span class="metric-lbl">Investigadores Activos</span>
@@ -162,7 +162,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
             </div>
 
             <div class="metric-card">
-              <div class="metric-icon">📌</div>
+              <div class="metric-icon"></div>
               <div class="metric-info">
                 <span class="metric-val">{{ currentDigest()!.metrics.decisions_count || 1 }}</span>
                 <span class="metric-lbl">Acuerdos Formalizados</span>
@@ -224,7 +224,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
       display: flex;
       flex-direction: column;
       gap: 20px;
-      color: #0f172a;
+      color: #17262E;
     }
 
     .digest-header {
@@ -246,27 +246,27 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
 
     .header-icon {
       font-size: 28px;
-      background: #eff6ff;
+      background: #EBF3F4;
       width: 52px;
       height: 52px;
       border-radius: 10px;
       display: flex;
       align-items: center;
       justify-content: center;
-      border: 1px solid #bfdbfe;
+      border: 1px solid #BCD6DB;
     }
 
     .digest-header h2 {
       margin: 0;
       font-size: 1.35rem;
       font-weight: 700;
-      color: #0f172a;
+      color: #17262E;
     }
 
     .digest-header p {
       margin: 4px 0 0;
       font-size: 0.88rem;
-      color: #64748b;
+      color: #55666D;
     }
 
     .header-actions {
@@ -276,9 +276,9 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
     }
 
     .dark-select {
-      background: #f8fafc;
+      background: #F3F6F5;
       border: 1px solid #cbd5e1;
-      color: #0f172a;
+      color: #17262E;
       padding: 10px 14px;
       border-radius: 8px;
       font-size: 0.88rem;
@@ -286,11 +286,11 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
 
     .dark-select:focus {
       outline: none;
-      border-color: #1e40af;
+      border-color: #0E5A6B;
     }
 
     .btn-generate {
-      background: #1e40af;
+      background: #0E5A6B;
       color: #ffffff;
       border: none;
       padding: 10px 18px;
@@ -306,7 +306,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
     }
 
     .btn-generate:hover:not(:disabled) {
-      background: #1d4ed8;
+      background: #0E5A6B;
     }
 
     .btn-generate:disabled {
@@ -355,18 +355,18 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
       align-items: center;
       font-weight: 700;
       font-size: 0.92rem;
-      color: #0f172a;
+      color: #17262E;
       padding-bottom: 12px;
       border-bottom: 1px solid #e2e8f0;
       margin-bottom: 12px;
     }
 
     .badge-count {
-      background: #eff6ff;
+      background: #EBF3F4;
       padding: 2px 8px;
       border-radius: 10px;
       font-size: 0.75rem;
-      color: #1e40af;
+      color: #0E5A6B;
       font-weight: 600;
     }
 
@@ -377,7 +377,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
     }
 
     .digest-thumb {
-      background: #f8fafc;
+      background: #F3F6F5;
       border: 1px solid #e2e8f0;
       border-radius: 8px;
       padding: 12px;
@@ -391,9 +391,9 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
     }
 
     .digest-thumb.active {
-      border-color: #1e40af;
-      background: #eff6ff;
-      box-shadow: 0 0 0 1px #1e40af;
+      border-color: #0E5A6B;
+      background: #EBF3F4;
+      box-shadow: 0 0 0 1px #0E5A6B;
     }
 
     .thumb-header {
@@ -406,7 +406,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
 
     .thumb-space {
       font-weight: 600;
-      color: #0f172a;
+      color: #17262E;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -421,7 +421,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
     }
 
     .thumb-status.draft {
-      background: #fef3c7;
+      background: #F7EBC8;
       color: #92400e;
     }
 
@@ -432,7 +432,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
 
     .thumb-dates {
       font-size: 0.78rem;
-      color: #64748b;
+      color: #55666D;
       margin-bottom: 8px;
     }
 
@@ -440,7 +440,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
       display: flex;
       gap: 10px;
       font-size: 0.72rem;
-      color: #64748b;
+      color: #55666D;
     }
 
     .digest-main {
@@ -475,7 +475,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
     }
 
     .status-pill.draft {
-      background: #fef3c7;
+      background: #F7EBC8;
       color: #92400e;
       border: 1px solid #fcd34d;
     }
@@ -489,12 +489,12 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
     .space-title-tag {
       font-size: 0.84rem;
       font-weight: 600;
-      color: #0f172a;
+      color: #17262E;
     }
 
     .date-range {
       font-size: 0.8rem;
-      color: #64748b;
+      color: #55666D;
     }
 
     .bar-buttons {
@@ -514,7 +514,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
     .btn-toggle {
       background: transparent;
       border: none;
-      color: #64748b;
+      color: #55666D;
       padding: 6px 12px;
       font-size: 0.8rem;
       cursor: pointer;
@@ -523,13 +523,13 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
 
     .btn-toggle.active {
       background: #ffffff;
-      color: #0f172a;
+      color: #17262E;
       font-weight: 600;
       box-shadow: 0 1px 2px rgba(0,0,0,0.06);
     }
 
     .btn-save {
-      background: #1e40af;
+      background: #0E5A6B;
       color: #fff;
       border: none;
       padding: 8px 14px;
@@ -540,7 +540,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
     }
 
     .btn-save:hover {
-      background: #1d4ed8;
+      background: #0E5A6B;
     }
 
     .btn-publish {
@@ -577,7 +577,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
 
     .metric-icon {
       font-size: 22px;
-      background: #eff6ff;
+      background: #EBF3F4;
       width: 40px;
       height: 40px;
       border-radius: 8px;
@@ -590,14 +590,14 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
       display: block;
       font-size: 1.25rem;
       font-weight: 700;
-      color: #1e40af;
+      color: #0E5A6B;
       line-height: 1.1;
     }
 
     .metric-lbl {
       display: block;
       font-size: 0.74rem;
-      color: #64748b;
+      color: #55666D;
       margin-top: 2px;
     }
 
@@ -626,13 +626,13 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
 
     .editor-header {
       font-size: 0.82rem;
-      color: #64748b;
+      color: #55666D;
     }
 
     .markdown-textarea {
-      background: #f8fafc;
+      background: #F3F6F5;
       border: 1px solid #cbd5e1;
-      color: #0f172a;
+      color: #17262E;
       padding: 14px;
       border-radius: 8px;
       font-family: 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
@@ -643,7 +643,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
 
     .markdown-textarea:focus {
       outline: none;
-      border-color: #1e40af;
+      border-color: #0E5A6B;
       background: #ffffff;
     }
 
@@ -663,7 +663,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
     .c3-watermark {
       font-size: 0.72rem;
       letter-spacing: 0.12em;
-      color: #1e40af;
+      color: #0E5A6B;
       font-weight: 700;
       margin-bottom: 6px;
     }
@@ -671,7 +671,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
     .doc-title-row h1 {
       margin: 0 0 16px;
       font-size: 1.55rem;
-      color: #0f172a;
+      color: #17262E;
       border-bottom: 2px solid #e2e8f0;
       padding-bottom: 12px;
     }
@@ -688,7 +688,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
       padding: 40px;
       text-align: center;
       border-radius: 12px;
-      color: #64748b;
+      color: #55666D;
     }
   `]
 })
@@ -810,7 +810,7 @@ export class WeeklyDigestComponent implements OnInit {
       .replace(/^#\s+.+$/m, '')
       .replace(/^###\s+(.+)$/gm, '<h3 style="color:#f1f5f9;margin:18px 0 8px;font-size:1.15rem;border-left:3px solid #6366f1;padding-left:10px;">$1</h3>')
       .replace(/^##\s+(.+)$/gm, '<h2 style="color:#e2e8f0;margin:22px 0 10px;font-size:1.25rem;">$1</h2>')
-      .replace(/\*\*(.*?)\*\*/g, '<strong style="color:#f8fafc;">$1</strong>')
+      .replace(/\*\*(.*?)\*\*/g, '<strong style="color:#F3F6F5;">$1</strong>')
       .replace(/\*(.*?)\*/g, '<em style="color:#cbd5e1;">$1</em>')
       .replace(/^-\s+(.+)$/gm, '<li style="margin-left:20px;color:#cbd5e1;line-height:1.6;">$1</li>')
       .replace(/^\d+\.\s+(.+)$/gm, '<li style="margin-left:20px;color:#cbd5e1;line-height:1.6;">$1</li>')

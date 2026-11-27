@@ -52,10 +52,14 @@ export interface PostItem {
 })
 export class FeedService {
   private http = inject(HttpClient);
-  private apiUrl = '/api/v1';
+  private apiUrl = 'api/v1';
 
   getSpaces(): Observable<SpaceItem[]> {
     return this.http.get<SpaceItem[]>(`${this.apiUrl}/spaces`);
+  }
+
+  createSpace(payload: { name: string; description?: string; color_accent?: string }): Observable<SpaceItem> {
+    return this.http.post<SpaceItem>(`${this.apiUrl}/spaces`, payload);
   }
 
   getFeed(spaceId?: string): Observable<PostItem[]> {

@@ -65,7 +65,7 @@ KNOWLEDGE_STORE = {
             "text": "Verificar si la cristalinidad al 78% fue medida antes o después del secado por punto crítico. Esto altera la dispersión en agua.",
             "mentions": ["@Dra. Principal", "@Carlos Méndez"],
             "target_tab": "pdf-viewer",
-            "deep_link_label": "📑 Abrir Visor PDF en comentario no resuelto"
+            "deep_link_label": "Abrir Visor PDF en comentario no resuelto"
         },
         {
             "id": "annot-2",
@@ -78,7 +78,7 @@ KNOWLEDGE_STORE = {
             "text": "¿Por qué no se utilizó buffer PBS al 1X en lugar de agua desionizada durante el lavado? Nos preocupa la viabilidad en contacto celular.",
             "mentions": [],
             "target_tab": "pdf-viewer",
-            "deep_link_label": "📑 Abrir Visor PDF en pregunta de citotoxicidad"
+            "deep_link_label": "Abrir Visor PDF en pregunta de citotoxicidad"
         },
         {
             "id": "annot-3",
@@ -91,7 +91,7 @@ KNOWLEDGE_STORE = {
             "text": "Comprobado el índice de polidispersión < 0.12 tras sonicación de 15 min.",
             "mentions": [],
             "target_tab": "pdf-viewer",
-            "deep_link_label": "📑 Ver anotación resuelta en Visor PDF"
+            "deep_link_label": "Ver anotación resuelta en Visor PDF"
         }
     ],
 
@@ -106,7 +106,7 @@ KNOWLEDGE_STORE = {
             "text": "Completamos los ensayos cinéticos a 45 °C con agitación a 250 rpm. Se logró un rendimiento del 78.4% y menor degradación de cadenas moleculares. @Dra. Principal por favor revisa el borrador subido a la biblioteca.",
             "mentions": ["@Dra. Principal"],
             "target_tab": "feed",
-            "deep_link_label": "📋 Ver publicación en el Muro"
+            "deep_link_label": "Ver publicación en el Muro"
         },
         {
             "id": "post-2",
@@ -117,7 +117,7 @@ KNOWLEDGE_STORE = {
             "text": "Detectamos una leve agregación al suspender las nanopartículas en medio RPMI con 10% FBS. ¿Alguien en el consorcio ha probado recubrimiento con PEG de 2000 Da previo?",
             "mentions": [],
             "target_tab": "feed",
-            "deep_link_label": "📋 Ver debate en el Muro"
+            "deep_link_label": "Ver debate en el Muro"
         },
         {
             "id": "post-3",
@@ -128,7 +128,7 @@ KNOWLEDGE_STORE = {
             "text": "Queda habilitado el calendario para reservas del Microscopio Electrónico de Barrido (SEM) para los laboratorios de la UNAM y CINVESTAV.",
             "mentions": [],
             "target_tab": "feed",
-            "deep_link_label": "📋 Ver anuncio en el Muro"
+            "deep_link_label": "Ver anuncio en el Muro"
         }
     ],
 
@@ -142,7 +142,7 @@ KNOWLEDGE_STORE = {
             "date": "2026-10-24",
             "text": "Paper metodológico que describe la obtención de membranas bacterianas con Komagataeibacter xylinus y su funcionalización superficial para liberación controlada de fármacos.",
             "target_tab": "library",
-            "deep_link_label": "📚 Ver artículo en la Biblioteca de Papers"
+            "deep_link_label": "Ver artículo en la Biblioteca de Papers"
         },
         {
             "id": "paper-2",
@@ -152,7 +152,7 @@ KNOWLEDGE_STORE = {
             "date": "2026-10-20",
             "text": "Estudio preclínico con conjugados de Trastuzumab y nanopartículas de oro de 15 nm para internalización mediada por receptores.",
             "target_tab": "library",
-            "deep_link_label": "📚 Ver artículo en la Biblioteca de Papers"
+            "deep_link_label": "Ver artículo en la Biblioteca de Papers"
         }
     ],
 
@@ -166,7 +166,7 @@ KNOWLEDGE_STORE = {
             "date": "2026-10-18",
             "text": "Se aprueba como norma obligatoria fijar 50 nM como concentración estándar para todos los experimentos comparativos de los 4 laboratorios asociados.",
             "target_tab": "decisions",
-            "deep_link_label": "📌 Ver acuerdo formal y tareas derivadas"
+            "deep_link_label": "Ver acuerdo formal y tareas derivadas"
         }
     ]
 }
@@ -243,7 +243,7 @@ def search_unresolved_comments() -> List[Dict[str, Any]]:
                 "author": a["author"],
                 "date": a["date"],
                 "link_url": f"/?tab=pdf-viewer&paper_id={a['paper_id']}&comment_id={a['id']}",
-                "text": f"[Estado: ⏳ PENDIENTE DE RESOLVER] {a['text']}",
+                "text": f"[Estado: PENDIENTE DE RESOLVER] {a['text']}",
                 "target_tab": a["target_tab"],
                 "item_id": a["id"],
                 "deep_link_label": a["deep_link_label"],
@@ -268,7 +268,7 @@ def search_user_mentions(user_identifier: str = "@Dra. Principal") -> List[Dict[
                 "text": f"Etiqueta directa: \"{p['text']}\"",
                 "target_tab": p["target_tab"],
                 "item_id": p["id"],
-                "deep_link_label": "📋 Ir al Muro a responder mención",
+                "deep_link_label": "Ir al Muro a responder mención",
                 "is_unresolved": False
             })
 
@@ -285,7 +285,7 @@ def search_user_mentions(user_identifier: str = "@Dra. Principal") -> List[Dict[
                 "text": f"Mención a {user_identifier} en documento: \"{a['text']}\"",
                 "target_tab": a["target_tab"],
                 "item_id": a["id"],
-                "deep_link_label": "📑 Ir al Paper a responder mención",
+                "deep_link_label": "Ir al Paper a responder mención",
                 "is_unresolved": not a["is_resolved"]
             })
     return results
@@ -308,7 +308,7 @@ def search_general_literature(query: str) -> List[Dict[str, Any]]:
                 "text": chunk["text"],
                 "target_tab": "pdf-viewer",
                 "item_id": chunk["resource_id"],
-                "deep_link_label": f"📑 Abrir pág. {chunk.get('page_number', 1)} en el Visor",
+                "deep_link_label": f"Abrir pág. {chunk.get('page_number', 1)} en el Visor",
                 "is_unresolved": False
             })
 

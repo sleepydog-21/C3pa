@@ -34,6 +34,7 @@ class NotificationItem(BaseModel):
     is_mention: bool = False
     is_resolved: bool = False
     action_required: Optional[str] = None
+    replies: List[Dict[str, Any]] = []
 
 
 class MentionReplyRequest(BaseModel):
@@ -307,12 +308,27 @@ async def reply_to_mention_notification(
             n["is_read"] = True
             if request.resolve_after_reply:
                 n["is_resolved"] = True
+
+            author_name = getattr(current_user, "full_name", None) or (current_user.get("full_name") if isinstance(current_user, dict) else None) or "Dra. Elena Ramos"
+            author_avatar = getattr(current_user, "avatar_url", None) or (current_user.get("avatar_url") if isinstance(current_user, dict) else None) or "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=150&q=80"
+
+            new_reply = {
+                "id": f"rep-{uuid.uuid4().hex[:8]}",
+                "author_name": author_name,
+                "author_avatar": author_avatar,
+                "content": request.content.strip(),
+                "created_at": "Hace un momento"
+            }
+            if "replies" not in n or not isinstance(n.get("replies"), list):
+                n["replies"] = []
+            n["replies"].append(new_reply)
+
             save_notifications_to_disk()
             return {
                 "status": "ok",
                 "message": "Respuesta enviada exitosamente",
                 "notification_id": notification_id,
-                "reply_content": request.content,
+                "reply": new_reply,
                 "is_resolved": n.get("is_resolved", False)
             }
     raise HTTPException(status_code=404, detail="Notificación no encontrada")

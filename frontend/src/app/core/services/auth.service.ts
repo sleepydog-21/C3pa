@@ -1,6 +1,6 @@
 import { Injectable, inject, signal, computed } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, tap, catchError, of, throwError } from 'rxjs';
+import { Observable, tap } from 'rxjs';
 
 export interface UserProfile {
   id: string;
@@ -10,6 +10,9 @@ export interface UserProfile {
   role: string;
   avatar_url?: string;
   institution_name?: string;
+  username?: string;
+  person_slug?: string;
+  lncc_url?: string;
   is_active: boolean;
 }
 
@@ -20,12 +23,20 @@ export interface LoginResponse {
   user: UserProfile;
 }
 
+export interface SsoResponse {
+  authenticated: boolean;
+  access_token?: string;
+  token_type?: string;
+  expires_in_minutes?: number;
+  user?: UserProfile;
+}
+
 @Injectable({
   providedIn: 'root'
 })
 export class AuthService {
   private http = inject(HttpClient);
-  private apiUrl = '/api/v1/auth';
+  private apiUrl = 'api/v1/auth';
 
   private readonly TOKEN_KEY = 'c3pa_auth_token';
   private readonly USER_KEY = 'c3pa_auth_user';
@@ -35,9 +46,10 @@ export class AuthService {
   isAuthenticated = computed(() => !!this.currentUser() && !!this.token());
 
   constructor() {
-    // Si hay token almacenado, verificar vigencia en backend en segundo plano
     if (this.token()) {
       this.verifySession();
+    } else {
+      this.trySsoLogin();
     }
   }
 
@@ -49,19 +61,7 @@ export class AuthService {
   private getStoredUser(): UserProfile | null {
     if (typeof window === 'undefined') return null;
     const stored = localStorage.getItem(this.USER_KEY);
-    if (!stored) {
-      // Perfil de Administrador predeterminado inicial
-      return {
-        id: '00000000-0000-0000-0000-000000000000',
-        email: 'admin@c3pa.org',
-        full_name: 'Administrador',
-        academic_title: 'Coordinador General del Consorcio',
-        role: 'ADMIN',
-        avatar_url: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80',
-        institution_name: 'Consorcio Metabólico C3 / Coordinación',
-        is_active: true
-      };
-    }
+    if (!stored) return null;
     try {
       return JSON.parse(stored);
     } catch {
@@ -69,20 +69,45 @@ export class AuthService {
     }
   }
 
-  login(email: string, password: string): Observable<LoginResponse> {
-    return this.http.post<LoginResponse>(`${this.apiUrl}/login`, { email, password }).pipe(
+  private persistSession(token: string, user: UserProfile): void {
+    if (typeof window !== 'undefined') {
+      localStorage.setItem(this.TOKEN_KEY, token);
+      localStorage.setItem(this.USER_KEY, JSON.stringify(user));
+    }
+    this.token.set(token);
+    this.currentUser.set(user);
+  }
+
+  login(identifier: string, password: string): Observable<LoginResponse> {
+    return this.http.post<LoginResponse>(
+      `${this.apiUrl}/login`,
+      { email: identifier, password },
+      { withCredentials: true }
+    ).pipe(
       tap((res) => {
-        if (typeof window !== 'undefined') {
-          localStorage.setItem(this.TOKEN_KEY, res.access_token);
-          localStorage.setItem(this.USER_KEY, JSON.stringify(res.user));
-        }
-        this.token.set(res.access_token);
-        this.currentUser.set(res.user);
+        this.persistSession(res.access_token, res.user);
       })
     );
   }
 
+  trySsoLogin(): void {
+    this.http.get<SsoResponse>(`${this.apiUrl}/sso`, { withCredentials: true }).subscribe({
+      next: (res) => {
+        if (res.authenticated && res.access_token && res.user) {
+          this.persistSession(res.access_token, res.user);
+        }
+      },
+      error: () => {
+        // Sin sesión previa de LNCC
+      }
+    });
+  }
+
   logout(): void {
+    this.http.post(`${this.apiUrl}/logout`, {}, { withCredentials: true }).subscribe({
+      next: () => {},
+      error: () => {}
+    });
     if (typeof window !== 'undefined') {
       localStorage.removeItem(this.TOKEN_KEY);
       localStorage.removeItem(this.USER_KEY);
@@ -105,8 +130,13 @@ export class AuthService {
         }
       },
       error: () => {
-        // Token expirado o inválido
-        this.logout();
+        if (typeof window !== 'undefined') {
+          localStorage.removeItem(this.TOKEN_KEY);
+          localStorage.removeItem(this.USER_KEY);
+        }
+        this.token.set(null);
+        this.currentUser.set(null);
+        this.trySsoLogin();
       }
     });
   }

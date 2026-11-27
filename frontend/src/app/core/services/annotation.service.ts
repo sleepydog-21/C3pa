@@ -97,7 +97,7 @@ function normalizeAnnotation(a: any): ScientificAnnotation {
 })
 export class AnnotationService {
   private http = inject(HttpClient);
-  private apiUrl = '/api/v1/annotations';
+  private apiUrl = 'api/v1/annotations';
 
   getAnnotationsByResource(resourceId: string): Observable<ScientificAnnotation[]> {
     return this.http.get<any[]>(`${this.apiUrl}/resource/${resourceId}`).pipe(

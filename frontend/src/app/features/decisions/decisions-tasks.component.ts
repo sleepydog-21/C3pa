@@ -13,7 +13,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
       <!-- Encabezado con Métricas de Cumplimiento -->
       <div class="decisions-header">
         <div>
-          <h2>📌 Acuerdos Formales y Tareas del Consorcio</h2>
+          <h2>Acuerdos Formales y Tareas del Consorcio</h2>
           <p>Trazabilidad entre las discusiones del equipo y las decisiones adoptadas, con compromisos verificables.</p>
         </div>
 
@@ -50,7 +50,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
       <!-- Formulario Desplegable para Formalizar Acuerdo -->
       @if (isFormOpen()) {
         <div class="decision-form-card">
-          <h4>📝 Registro de Acuerdo Formal del Consorcio</h4>
+          <h4>Registro de Acuerdo Formal del Consorcio</h4>
           <p class="form-hint">Registra formalmente una resolución para que conste en la memoria del proyecto y sea indexada por la IA.</p>
 
           <div class="form-grid">
@@ -73,10 +73,10 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
             <div class="form-group">
               <label>Línea de Investigación Asignada:</label>
               <select [(ngModel)]="formSpaceId">
-                <option value="space-general">🌐 Consorcio General</option>
-                <option value="space-nanocelulosa">🧪 Línea 1: Nanocelulosa y Síntesis</option>
-                <option value="space-biomateriales">🔬 Línea 2: Biomateriales y Citotoxicidad</option>
-                <option value="space-farmacologia">💊 Línea 3: Farmacología y Liberación</option>
+                <option value="space-general">Consorcio General</option>
+                <option value="space-nanocelulosa">Línea 1: Nanocelulosa y Síntesis</option>
+                <option value="space-biomateriales">Línea 2: Biomateriales y Citotoxicidad</option>
+                <option value="space-farmacologia">Línea 3: Farmacología y Liberación</option>
               </select>
             </div>
 
@@ -172,28 +172,28 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
           [class.active]="selectedSpaceId() === 'space-general'"
           (click)="filterBySpace('space-general')"
         >
-          🌐 Consorcio General
+          Consorcio General
         </button>
         <button
           class="pill-btn"
           [class.active]="selectedSpaceId() === 'space-nanocelulosa'"
           (click)="filterBySpace('space-nanocelulosa')"
         >
-          🧪 Nanocelulosa
+          Nanocelulosa
         </button>
         <button
           class="pill-btn"
           [class.active]="selectedSpaceId() === 'space-biomateriales'"
           (click)="filterBySpace('space-biomateriales')"
         >
-          🔬 Biomateriales
+          Biomateriales
         </button>
         <button
           class="pill-btn"
           [class.active]="selectedSpaceId() === 'space-farmacologia'"
           (click)="filterBySpace('space-farmacologia')"
         >
-          💊 Farmacología
+          Farmacología
         </button>
       </div>
 
@@ -222,7 +222,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
               </div>
               @if (dec.origin_discussion_title) {
                 <div class="origin-tag">
-                  🔗 Origen: <em>{{ dec.origin_discussion_title }}</em>
+                  Origen: <em>{{ dec.origin_discussion_title }}</em>
                 </div>
               }
             </div>
@@ -230,7 +230,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
             <!-- Progreso y Tareas Derivadas -->
             <div class="tasks-container">
               <div class="tasks-header-row">
-                <span class="tasks-title">📋 Tareas y Compromisos Derivados ({{ dec.tasks_done_count }}/{{ dec.tasks_count }} completadas):</span>
+                <span class="tasks-title">Tareas y Compromisos Derivados ({{ dec.tasks_done_count }}/{{ dec.tasks_count }} completadas):</span>
                 <div class="task-mini-progress">
                   <div class="mini-progress-fill" [style.width.%]="calcPercentage(dec)"></div>
                 </div>
@@ -269,7 +269,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
                     <div class="task-due-date">
                       @if (task.due_date) {
                         <span class="date-chip" [class.urgent]="isUrgent(task)">
-                          📅 {{ task.due_date | date:'d MMM' }}
+                          {{ task.due_date | date:'d MMM' }}
                         </span>
                       }
                     </div>
@@ -294,7 +294,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
           </article>
         } @empty {
           <div class="empty-state">
-            <span class="empty-icon">📌</span>
+            <span class="empty-icon"></span>
             <h4>No hay acuerdos formalizados con este filtro</h4>
             <p>Utiliza el botón de arriba para formalizar el primer acuerdo de esta línea.</p>
           </div>
@@ -310,7 +310,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
       max-width: 1250px;
       margin: 0 auto;
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      color: #0f172a;
+      color: #17262E;
     }
     .decisions-header {
       display: flex;
@@ -320,16 +320,16 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
     .decisions-header h2 {
       margin: 0 0 4px 0;
       font-size: 24px;
-      color: #1e3a8a;
+      color: #0A4756;
       font-weight: 700;
     }
     .decisions-header p {
       margin: 0;
       font-size: 14px;
-      color: #64748b;
+      color: #55666D;
     }
     .btn-new-decision {
-      background: #1e40af;
+      background: #0E5A6B;
       color: #fff;
       border: none;
       padding: 9px 18px;
@@ -340,7 +340,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
       transition: background 0.15s;
     }
     .btn-new-decision:hover {
-      background: #1d4ed8;
+      background: #0E5A6B;
     }
     /* Metrics Summary Bar */
     .metrics-summary-bar {
@@ -354,7 +354,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
       box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
     }
     .metric-box {
-      background: #f8fafc;
+      background: #F3F6F5;
       border: 1px solid #e2e8f0;
       border-radius: 8px;
       padding: 12px 16px;
@@ -365,7 +365,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
     .metric-val {
       font-size: 26px;
       font-weight: 800;
-      color: #0f172a;
+      color: #17262E;
       line-height: 1.1;
     }
     .metric-val.highlight {
@@ -373,7 +373,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
     }
     .metric-lbl {
       font-size: 11px;
-      color: #64748b;
+      color: #55666D;
       margin-top: 4px;
       font-weight: 500;
     }
@@ -423,13 +423,13 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
     .decision-form-card h4 {
       margin: 0;
       font-size: 18px;
-      color: #1e3a8a;
+      color: #0A4756;
       font-weight: 700;
     }
     .form-hint {
       margin: 0;
       font-size: 12px;
-      color: #64748b;
+      color: #55666D;
     }
     .form-grid {
       display: grid;
@@ -450,20 +450,20 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
       color: #334155;
     }
     .form-group input, .form-group select, .form-group textarea {
-      background: #f8fafc;
+      background: #F3F6F5;
       border: 1px solid #cbd5e1;
-      color: #0f172a;
+      color: #17262E;
       padding: 8px 12px;
       border-radius: 6px;
       font-size: 13px;
       outline: none;
     }
     .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
-      border-color: #1e40af;
+      border-color: #0E5A6B;
       background: #ffffff;
     }
     .tasks-builder-section {
-      background: #f8fafc;
+      background: #F3F6F5;
       border: 1px solid #e2e8f0;
       border-radius: 8px;
       padding: 14px;
@@ -479,13 +479,13 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
     .tasks-builder-header h5 {
       margin: 0;
       font-size: 14px;
-      color: #1e3a8a;
+      color: #0A4756;
       font-weight: 600;
     }
     .btn-add-task-row {
       background: #ffffff;
       border: 1px solid #cbd5e1;
-      color: #1e40af;
+      color: #0E5A6B;
       padding: 4px 10px;
       border-radius: 6px;
       font-size: 12px;
@@ -501,7 +501,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
       flex: 2;
       background: #ffffff;
       border: 1px solid #cbd5e1;
-      color: #0f172a;
+      color: #17262E;
       padding: 6px 10px;
       border-radius: 6px;
       font-size: 12px;
@@ -509,7 +509,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
     .task-row-inputs select, .task-date-input {
       background: #ffffff;
       border: 1px solid #cbd5e1;
-      color: #0f172a;
+      color: #17262E;
       padding: 6px 10px;
       border-radius: 6px;
       font-size: 12px;
@@ -537,7 +537,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
       font-weight: 500;
     }
     .btn-save {
-      background: #1e40af;
+      background: #0E5A6B;
       color: #fff;
       border: none;
       padding: 8px 18px;
@@ -555,7 +555,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
     }
     .filter-label {
       font-size: 12px;
-      color: #64748b;
+      color: #55666D;
       font-weight: 600;
       text-transform: uppercase;
     }
@@ -574,8 +574,8 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
       background: #f1f5f9;
     }
     .pill-btn.active {
-      background: #1e40af;
-      border-color: #1e40af;
+      background: #0E5A6B;
+      border-color: #0E5A6B;
       color: #ffffff;
       font-weight: 600;
     }
@@ -618,9 +618,9 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
       letter-spacing: 0.5px;
     }
     .space-badge {
-      background: #eff6ff;
-      color: #1e40af;
-      border: 1px solid #dbeafe;
+      background: #EBF3F4;
+      color: #0E5A6B;
+      border: 1px solid #DCEAEC;
       font-size: 11px;
       padding: 2px 8px;
       border-radius: 4px;
@@ -628,24 +628,24 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
     }
     .date-text {
       font-size: 11px;
-      color: #64748b;
+      color: #55666D;
     }
     .header-right-recorder {
       font-size: 12px;
-      color: #64748b;
+      color: #55666D;
     }
     .decision-title {
       margin: 0 0 8px 0;
       font-size: 17px;
-      color: #0f172a;
+      color: #17262E;
       font-weight: 700;
       line-height: 1.35;
     }
     .rationale-block {
-      background: #f8fafc;
+      background: #F3F6F5;
       border-radius: 8px;
       padding: 10px 14px;
-      border-left: 3px solid #1e40af;
+      border-left: 3px solid #0E5A6B;
       border-top: 1px solid #e2e8f0;
       border-right: 1px solid #e2e8f0;
       border-bottom: 1px solid #e2e8f0;
@@ -655,11 +655,11 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
     }
     .origin-tag {
       font-size: 11px;
-      color: #64748b;
+      color: #55666D;
       margin-top: 6px;
     }
     .tasks-container {
-      background: #f8fafc;
+      background: #F3F6F5;
       border: 1px solid #e2e8f0;
       border-radius: 10px;
       padding: 14px;
@@ -735,7 +735,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
     }
     .task-name {
       font-size: 13px;
-      color: #0f172a;
+      color: #17262E;
       font-weight: 500;
     }
     .task-name.strikethrough {
@@ -744,7 +744,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
     }
     .task-subdesc {
       font-size: 11px;
-      color: #64748b;
+      color: #55666D;
     }
     .task-assignee {
       display: flex;
@@ -774,13 +774,13 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
       font-weight: 600;
     }
     .status-dropdown {
-      background: #f8fafc;
+      background: #F3F6F5;
       border: 1px solid #cbd5e1;
       padding: 4px 8px;
       border-radius: 6px;
       font-size: 11px;
       cursor: pointer;
-      color: #0f172a;
+      color: #17262E;
     }
     .status-dropdown.todo { color: #475569; }
     .status-dropdown.in_progress { color: #d97706; font-weight: 600; }
@@ -791,11 +791,11 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
       background: #ffffff;
       border: 1px dashed #cbd5e1;
       border-radius: 12px;
-      color: #64748b;
+      color: #55666D;
     }
     .empty-state h4 {
       margin: 8px 0 4px 0;
-      color: #0f172a;
+      color: #17262E;
     }
     .decision-body {
       font-size: 13px;
@@ -804,11 +804,11 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
     }
     .origin-tag {
       font-size: 11px;
-      color: #64748b;
+      color: #55666D;
       margin-top: 6px;
     }
     .tasks-container {
-      background: #f8fafc;
+      background: #F3F6F5;
       border: 1px solid #e2e8f0;
       border-radius: 8px;
       padding: 14px;
@@ -823,7 +823,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
     .tasks-title {
       font-size: 13px;
       font-weight: 600;
-      color: #0f172a;
+      color: #17262E;
     }
     .task-mini-progress {
       width: 120px;
@@ -846,7 +846,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
       display: flex;
       align-items: center;
       gap: 12px;
-      background: #f8fafc;
+      background: #F3F6F5;
       padding: 10px 14px;
       border-radius: 8px;
       border: 1px solid #e2e8f0;
@@ -860,7 +860,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
       width: 22px;
       height: 22px;
       border-radius: 6px;
-      border: 2px solid #64748b;
+      border: 2px solid #55666D;
       background: transparent;
       color: #fff;
       font-size: 13px;
@@ -887,11 +887,11 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
     }
     .task-name.strikethrough {
       text-decoration: line-through;
-      color: #64748b;
+      color: #55666D;
     }
     .task-subdesc {
       font-size: 11px;
-      color: #64748b;
+      color: #55666D;
     }
     .task-assignee {
       display: flex;
@@ -919,15 +919,15 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
       font-weight: 600;
     }
     .status-dropdown {
-      background: #f8fafc;
+      background: #F3F6F5;
       border: 1px solid #cbd5e1;
       padding: 4px 8px;
       border-radius: 6px;
       font-size: 11px;
       cursor: pointer;
-      color: #0f172a;
+      color: #17262E;
     }
-    .status-dropdown.todo { color: #64748b; }
+    .status-dropdown.todo { color: #55666D; }
     .status-dropdown.in_progress { color: #d97706; font-weight: 600; }
     .status-dropdown.done { color: #059669; font-weight: 600; }
     .empty-state {
@@ -944,12 +944,12 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
     }
     .empty-state h4 {
       margin: 0 0 4px 0;
-      color: #0f172a;
+      color: #17262E;
     }
     .empty-state p {
       margin: 0;
       font-size: 13px;
-      color: #64748b;
+      color: #55666D;
     }
     .field-label-row {
       display: flex;

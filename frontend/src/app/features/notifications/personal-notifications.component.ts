@@ -14,7 +14,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
       <!-- 1. HERO INSTITUCIONAL PERSONAL -->
       <header class="personal-hero" *ngIf="!isFullscreen()">
         <div class="hero-left">
-          <div class="hero-icon-badge">🔔</div>
+          <div class="hero-icon-badge"></div>
           <div>
             <div class="hero-tag">Bandeja Personal de Colaboración Colegiada</div>
             <h2>Notificaciones y Menciones en Ventana Completa</h2>
@@ -49,14 +49,14 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
             [class.active]="viewMode() === 'carousel'"
             (click)="viewMode.set('carousel')"
           >
-            ↔️ Navegador Lateral de Lugares (Ventana Completa)
+            ↔ Navegador Lateral de Lugares (Ventana Completa)
           </button>
           <button
             class="toggle-btn"
             [class.active]="viewMode() === 'list'"
             (click)="viewMode.set('list')"
           >
-            📋 Lista Resumen ({{ displayedList().length }})
+            Lista Resumen ({{ displayedList().length }})
           </button>
         </div>
 
@@ -66,14 +66,14 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
             [class.active]="currentFilter() === 'mentions'"
             (click)="currentFilter.set('mentions')"
           >
-            🎯 Solo Menciones (&#64;)
+            Solo Menciones (&#64;)
           </button>
           <button
             class="filter-chip"
             [class.active]="currentFilter() === 'unread'"
             (click)="currentFilter.set('unread')"
           >
-            ⏳ Por Atender
+            Por Atender
           </button>
           <button
             class="filter-chip"
@@ -98,7 +98,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
             (click)="toggleFullscreen()"
             title="Alternar modo ventana completa"
           >
-            {{ isFullscreen() ? '🗗 Restaurar Ventana' : '⛶ Maximizar Ventana Completa' }}
+            {{ isFullscreen() ? 'Restaurar Ventana' : '⛶ Maximizar Ventana Completa' }}
           </button>
         </div>
       </div>
@@ -110,7 +110,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
       @if (viewMode() === 'carousel') {
         @if (activeItems().length === 0) {
           <div class="empty-inbox-card">
-            <div class="empty-icon">🎉</div>
+            <div class="empty-icon"></div>
             <h3>¡Todo al día en tus menciones!</h3>
             <p>No tienes dudas ni comentarios pendientes con tu etiqueta en este filtro.</p>
             <button class="btn-refresh" (click)="currentFilter.set('all')">Ver todas las notificaciones</button>
@@ -182,7 +182,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
                     @if (cur.is_resolved) {
                       <span class="status-badge resolved-badge">✓ Atendida y Resuelta</span>
                     } @else {
-                      <span class="status-badge pending-badge">⏳ Requiere tu aclaración</span>
+                      <span class="status-badge pending-badge">Requiere tu aclaración</span>
                     }
 
                     <button
@@ -207,7 +207,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
                           {{ cur.target_id === 'paper-2' ? 'Evaluación de Citotoxicidad Celular y Proliferación en Andamios Porosos 3D' : 'Síntesis y Caracterización de Nanocelulosa Bacteriana Modificada para Liberación Controlada de Antibióticos' }}
                         </h2>
                         <div class="doc-authors">
-                          {{ cur.target_id === 'paper-2' ? 'Dra. Sofía Alarcón, Dr. Gabriel Vargas, Dra. Claudia Morales — Inst. de Biotecnología' : 'Dr. Carlos Méndez, Dra. Elena Ramos, Dr. Fernando Soto — Consorcio Interinstitucional C3pa' }}
+                          {{ cur.target_id === 'paper-2' ? 'Dra. Sofía Alarcón, Dr. Gabriel Vargas, Dra. Claudia Morales — Inst. de Biotecnología' : 'Dr. Carlos Méndez, Dra. Elena Ramos, Dr. Fernando Soto — Megaproyecto de Salud Metabólica · LNCC' }}
                         </div>
                         <div class="doc-doi">DOI: 10.1016/j.biomaterials.2026.119842 • Acceso Colegiado C3</div>
                       </div>
@@ -246,7 +246,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
                         <!-- FRAGMENTO CITADO CON RESALTADO FOSFORESCENTE Y PIN DE MENCIÓN -->
                         <div class="quoted-passage-pin">
                           <div class="pin-header">
-                            <span class="pin-icon">📍</span>
+                            <span class="pin-icon"></span>
                             <strong>Aquí te etiquetó {{ cur.actor_name }}:</strong>
                             <span class="pin-sub">Fragmento citado en el debate técnico</span>
                           </div>
@@ -254,6 +254,23 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
                             "{{ cur.snippet_quoted || 'La cristalinidad relativa se calculó en 78.4% mediante difracción de rayos X (XRD) utilizando la ecuación de Segal.' }}"
                           </div>
                         </div>
+
+                        <!-- RESPUESTAS ENVIADAS A ESTA MENCIÓN EN EL PAPER -->
+                        @if (cur.replies && cur.replies.length > 0) {
+                          <div class="paper-replies-timeline">
+                            <span class="timeline-sub-title">Respuestas del equipo a esta consulta:</span>
+                            @for (rep of cur.replies; track rep.id) {
+                              <div class="paper-reply-card">
+                                <div class="paper-reply-header">
+                                  <img [src]="rep.author_avatar" class="paper-reply-avatar" alt="{{ rep.author_name }}" />
+                                  <strong>{{ rep.author_name }}</strong>
+                                  <small>{{ rep.created_at }}</small>
+                                </div>
+                                <p class="paper-reply-body">{{ rep.content }}</p>
+                              </div>
+                            }
+                          </div>
+                        }
 
                         <p>
                           Este valor de cristalinidad relativa representa un incremento del 6.2% comparado con celulosa vegetal procesada convencionalmente. Los espectros FTIR ratificaron bandas de tensión O-H a 3340 cm⁻¹ y enlaces C-O-C a 1055 cm⁻¹.
@@ -325,7 +342,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
                             class="bounding-box-highlight"
                             style="left: 39%; top: 31%; width: 24%; height: 22%;"
                           >
-                            <span class="box-tag">🔍 Cuadrante citado por {{ cur.actor_name }}</span>
+                            <span class="box-tag"> Cuadrante citado por {{ cur.actor_name }}</span>
                             <div class="box-dimensions">24% × 22% [Centro]</div>
                           </div>
 
@@ -363,7 +380,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
                               <small>Línea 1: Nanocelulosa y Síntesis • Publicado el 26 Oct 2026</small>
                             </div>
                           </div>
-                          <span class="category-badge">📌 Avance Experimental / Biorreactores</span>
+                          <span class="category-badge">Avance Experimental / Biorreactores</span>
                         </div>
 
                         <h3 class="thread-title">Avance Semanal: Estandarización del medio de cultivo HS a escala 5L y escalamiento a 20L</h3>
@@ -380,7 +397,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
 
                       <!-- Hilo Cronológico de Respuestas -->
                       <div class="thread-replies-timeline">
-                        <h4 class="timeline-title">💬 Discusión Cronológica del Hilo (3 intervenciones):</h4>
+                        <h4 class="timeline-title">Discusión Cronológica del Hilo (3 intervenciones):</h4>
 
                         <div class="reply-card">
                           <div class="reply-header">
@@ -403,7 +420,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
                         <!-- COMENTARIO DONDE SE ETIQUETÓ AL USUARIO (DESTACADO) -->
                         <div class="reply-card mention-target-reply">
                           <div class="mention-banner-tag">
-                            🎯 AQUÍ TE ETIQUETARON CON UNA TAREA PRIORITARIA
+                            AQUÍ TE ETIQUETARON CON UNA TAREA PRIORITARIA
                           </div>
                           <div class="reply-header">
                             <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80" class="reply-avatar" />
@@ -412,6 +429,18 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
                           </div>
                           <div class="comment-highlight-text" [innerHTML]="formatMentions(cur.comment_text || cur.summary)"></div>
                         </div>
+
+                        <!-- RESPUESTAS ADICIONALES DEL CONSORCIO -->
+                        @for (rep of cur.replies || []; track rep.id) {
+                          <div class="reply-card my-reply-card">
+                            <div class="reply-header">
+                              <img [src]="rep.author_avatar" class="reply-avatar" alt="{{ rep.author_name }}" />
+                              <strong>{{ rep.author_name }}:</strong>
+                              <small>{{ rep.created_at }}</small>
+                            </div>
+                            <p>{{ rep.content }}</p>
+                          </div>
+                        }
                       </div>
                     </div>
                   }
@@ -433,7 +462,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
               <!-- PANEL LATERAL DERECHO: BARRA DE TRIAGE, MCIÓN Y RESPUESTA ASÍNCRONA -->
               <aside class="triage-lateral-dock">
                 <div class="dock-header">
-                  <h4>🎯 Triage y Resolución Colegiada</h4>
+                  <h4>Triage y Resolución Colegiada</h4>
                   <span class="dock-badge">{{ cur.is_mention ? 'Mención @Directa' : 'Consulta Técnica' }}</span>
                 </div>
 
@@ -457,22 +486,46 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
 
                   @if (cur.action_required) {
                     <div class="action-required-pill">
-                      <span class="action-label">🎯 Tarea solicitada:</span>
+                      <span class="action-label">Tarea solicitada:</span>
                       <strong class="action-desc">{{ cur.action_required }}</strong>
                     </div>
                   }
                 </div>
 
+                <!-- Historial de Respuestas en este Lugar -->
+                @if (cur.replies && cur.replies.length > 0) {
+                  <div class="dock-replies-list">
+                    <span class="dock-replies-title">Respuestas del equipo en este lugar ({{ cur.replies.length }}):</span>
+                    @for (rep of cur.replies; track rep.id) {
+                      <div class="dock-reply-card">
+                        <div class="dock-reply-meta">
+                          <img [src]="rep.author_avatar" class="dock-reply-mini-avatar" alt="{{ rep.author_name }}" />
+                          <strong>{{ rep.author_name }}</strong>
+                          <small>{{ rep.created_at }}</small>
+                        </div>
+                        <p class="dock-reply-text">{{ rep.content }}</p>
+                      </div>
+                    }
+                  </div>
+                }
+
                 <!-- Formulario de Respuesta Inmediata y Cambio de Estado -->
                 <div class="reply-box-dock">
                   <label class="reply-label">
-                    ✍️ Tu respuesta técnica para este lugar:
+                    Tu respuesta técnica para este lugar:
                   </label>
+
+                  @if (replySentSuccess[cur.id]) {
+                    <div class="reply-success-alert">
+                      ✓ ¡Respuesta enviada y registrada con éxito!
+                    </div>
+                  }
                   
                   <textarea
                     [(ngModel)]="replyTexts[cur.id]"
-                    placeholder="Escribe o dicta tu respuesta técnica para aclarar esta duda en el consorcio..."
-                    rows="4"
+                    (keydown.enter)="onReplyEnterKey($event, cur)"
+                    placeholder="Escribe o dicta tu respuesta técnica para aclarar esta duda en el consorcio... (Enter para enviar)"
+                    rows="3"
                     class="dock-textarea"
                   ></textarea>
 
@@ -492,16 +545,28 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
                     </button>
                   </div>
 
-                  <button
-                    class="btn-reply-and-next-dock"
-                    (click)="submitReplyAndNext(cur)"
-                    [disabled]="isSubmitting() || !replyTexts[cur.id]?.trim()"
-                  >
-                    {{ isSubmitting() ? 'Enviando...' : 'Enviar Respuesta y Pasar al Siguiente Lugar ▶' }}
-                  </button>
+                  <div class="dock-submit-grid">
+                    <button
+                      class="btn-reply-stay"
+                      (click)="submitReplyStay(cur)"
+                      [disabled]="isSubmitting() || !replyTexts[cur.id]?.trim()"
+                      title="Enviar respuesta y permanecer en este artículo"
+                    >
+                      {{ isSubmitting() ? 'Enviando...' : 'Enviar Respuesta' }}
+                    </button>
+
+                    <button
+                      class="btn-reply-and-next-dock"
+                      (click)="submitReplyAndNext(cur)"
+                      [disabled]="isSubmitting() || !replyTexts[cur.id]?.trim()"
+                      title="Enviar respuesta y pasar al siguiente lugar"
+                    >
+                      {{ isSubmitting() ? 'Enviando...' : '✓ Enviar y Siguiente ▶' }}
+                    </button>
+                  </div>
 
                   <div class="keyboard-shortcuts-footer">
-                    <span>💡 <strong>Navegación Rápida:</strong> Usa las flechas <code>←</code> y <code>→</code> del teclado para desplazarte por los lugares.</span>
+                    <span><strong>Tip:</strong> Presiona <code>Enter</code> para enviar o usa las flechas <code>←</code> <code>→</code> para cambiar de lugar.</span>
                   </div>
                 </div>
               </aside>
@@ -547,20 +612,20 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
                 @if (item.is_resolved) {
                   <span class="badge-resolved">✓ Atendida</span>
                 } @else {
-                  <span class="badge-pending">⏳ Pendiente</span>
+                  <span class="badge-pending">Pendiente</span>
                 }
                 <button
                   class="btn-focus-arrow"
                   title="Abrir en Ventana Completa"
                   (click)="openInCarouselAt(item); $event.stopPropagation()"
                 >
-                  Ver en Ventana Completa ↔️
+                  Ver en Ventana Completa ↔
                 </button>
               </div>
             </div>
           } @empty {
             <div class="empty-inbox-card">
-              <div class="empty-icon">📭</div>
+              <div class="empty-icon"></div>
               <h3>Sin notificaciones en esta categoría</h3>
               <p>Cambia el filtro para revisar otras alertas o menciones.</p>
             </div>
@@ -589,7 +654,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
       width: 100vw;
       height: 100vh;
       z-index: 9999;
-      background: #f8fafc;
+      background: #F3F6F5;
       padding: 14px 20px;
       overflow: hidden;
     }
@@ -701,7 +766,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
       transition: all 0.15s;
     }
     .toggle-btn.active {
-      background: #1e3a8a;
+      background: #0A4756;
       color: #ffffff;
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
     }
@@ -711,7 +776,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
       flex-wrap: wrap;
     }
     .filter-chip {
-      background: #f8fafc;
+      background: #F3F6F5;
       border: 1px solid #cbd5e1;
       color: #475569;
       padding: 5px 12px;
@@ -791,11 +856,11 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
     .count-badge {
       font-size: 14px;
       font-weight: 800;
-      color: #0f172a;
+      color: #17262E;
     }
     .keyboard-tip {
       font-size: 11px;
-      color: #64748b;
+      color: #55666D;
     }
     .location-tabs-scroll {
       display: flex;
@@ -805,7 +870,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
     }
     .location-chip {
       padding: 6px 12px;
-      background: #f8fafc;
+      background: #F3F6F5;
       border: 1px solid #cbd5e1;
       border-radius: 8px;
       font-size: 12px;
@@ -871,7 +936,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
       display: flex;
       justify-content: space-between;
       align-items: center;
-      background: #f8fafc;
+      background: #F3F6F5;
       padding: 12px 18px;
       border-bottom: 1px solid #e2e8f0;
       gap: 12px;
@@ -903,7 +968,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
       margin: 0;
       font-size: 15px;
       font-weight: 700;
-      color: #0f172a;
+      color: #17262E;
     }
     .topbar-right-controls {
       display: flex;
@@ -917,7 +982,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
       border-radius: 12px;
     }
     .status-badge.pending-badge {
-      background: #fef3c7;
+      background: #F7EBC8;
       color: #b45309;
     }
     .status-badge.resolved-badge {
@@ -966,21 +1031,21 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
       color: #1e293b;
     }
     .paper-header-editorial {
-      border-bottom: 2px solid #0f172a;
+      border-bottom: 2px solid #17262E;
       padding-bottom: 16px;
       margin-bottom: 20px;
     }
     .journal-badge {
       font-size: 11px;
       font-weight: 700;
-      color: #64748b;
+      color: #55666D;
       text-transform: uppercase;
       letter-spacing: 0.5px;
     }
     .doc-title {
       font-size: 20px;
       font-weight: 800;
-      color: #0f172a;
+      color: #17262E;
       margin: 8px 0;
       line-height: 1.35;
     }
@@ -992,7 +1057,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
     }
     .doc-doi {
       font-size: 11px;
-      color: #64748b;
+      color: #55666D;
       font-family: monospace;
     }
     .article-section-block {
@@ -1001,14 +1066,14 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
     .sec-heading {
       font-size: 15px;
       font-weight: 700;
-      color: #0f172a;
+      color: #17262E;
       border-bottom: 1px solid #e2e8f0;
       padding-bottom: 4px;
       margin-bottom: 8px;
     }
     .abstract-body {
-      background: #f8fafc;
-      border-left: 3px solid #1e3a8a;
+      background: #F3F6F5;
+      border-left: 3px solid #0A4756;
       padding: 12px 16px;
       font-style: italic;
       color: #334155;
@@ -1048,7 +1113,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
     }
     .embedded-table {
       margin: 16px 0;
-      background: #f8fafc;
+      background: #F3F6F5;
       border: 1px solid #cbd5e1;
       border-radius: 8px;
       overflow: hidden;
@@ -1057,7 +1122,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
       padding: 8px 12px;
       background: #f1f5f9;
       font-size: 12px;
-      color: #0f172a;
+      color: #17262E;
       border-bottom: 1px solid #cbd5e1;
     }
     .micro-table {
@@ -1075,7 +1140,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
       font-weight: 700;
     }
     .highlighted-row {
-      background: #eff6ff;
+      background: #EBF3F4;
     }
 
     /* --- IMAGEN CIENTÍFICA COMPLETA --- */
@@ -1087,7 +1152,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
     }
     .image-viewport-canvas {
       flex: 1;
-      background: #0f172a;
+      background: #17262E;
       border-radius: 8px;
       overflow: hidden;
       display: flex;
@@ -1162,7 +1227,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
       font-weight: 700;
     }
     .image-meta-footer {
-      background: #f8fafc;
+      background: #F3F6F5;
       border: 1px solid #e2e8f0;
       border-radius: 6px;
       padding: 8px 14px;
@@ -1182,7 +1247,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
       gap: 16px;
     }
     .original-post-box {
-      background: #f8fafc;
+      background: #F3F6F5;
       border: 1px solid #cbd5e1;
       border-radius: 10px;
       padding: 18px 22px;
@@ -1207,16 +1272,16 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
     .author-inline strong {
       display: block;
       font-size: 14px;
-      color: #0f172a;
+      color: #17262E;
     }
     .author-inline small {
-      color: #64748b;
+      color: #55666D;
       font-size: 11px;
     }
     .category-badge {
-      background: #eff6ff;
-      border: 1px solid #bfdbfe;
-      color: #1e40af;
+      background: #EBF3F4;
+      border: 1px solid #BCD6DB;
+      color: #0E5A6B;
       font-size: 11px;
       font-weight: 700;
       padding: 3px 8px;
@@ -1226,7 +1291,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
       margin: 8px 0;
       font-size: 17px;
       font-weight: 700;
-      color: #0f172a;
+      color: #17262E;
     }
     .thread-markdown {
       font-size: 13.5px;
@@ -1269,20 +1334,20 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
       margin-left: auto;
     }
     .reply-card.mention-target-reply {
-      background: #eff6ff;
+      background: #EBF3F4;
       border: 2px solid #3b82f6;
       box-shadow: 0 4px 12px rgba(59, 130, 246, 0.15);
     }
     .mention-banner-tag {
       font-size: 11px;
       font-weight: 800;
-      color: #1d4ed8;
+      color: #0E5A6B;
       margin-bottom: 6px;
     }
     .comment-highlight-text {
       font-size: 14px;
       font-weight: 600;
-      color: #1e3a8a;
+      color: #0A4756;
     }
 
     /* --- CASO GENÉRICO --- */
@@ -1319,11 +1384,11 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
       margin: 0;
       font-size: 15px;
       font-weight: 800;
-      color: #0f172a;
+      color: #17262E;
     }
     .dock-badge {
-      background: #eff6ff;
-      color: #1e40af;
+      background: #EBF3F4;
+      color: #0E5A6B;
       font-size: 11px;
       font-weight: 700;
       padding: 3px 8px;
@@ -1332,7 +1397,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
 
     /* TARJETA DE MENCIÓN */
     .mention-origin-card {
-      background: #f8fafc;
+      background: #F3F6F5;
       border: 1px solid #e2e8f0;
       border-radius: 10px;
       padding: 14px;
@@ -1360,11 +1425,11 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
     .actor-name {
       font-size: 13px;
       font-weight: 700;
-      color: #0f172a;
+      color: #17262E;
     }
     .actor-time {
       font-size: 11px;
-      color: #64748b;
+      color: #55666D;
     }
     .mention-comment-quote {
       font-size: 13.5px;
@@ -1434,14 +1499,37 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
       color: #475569;
       border-color: #cbd5e1;
     }
+    .dock-submit-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .btn-reply-stay {
+      background: #17262E;
+      color: #ffffff;
+      border: none;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn-reply-stay:hover:not(:disabled) {
+      background: #1e293b;
+    }
+    .btn-reply-stay:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
     .btn-reply-and-next-dock {
       width: 100%;
       background: #0284c7;
       color: #ffffff;
       border: none;
-      padding: 10px 16px;
+      padding: 10px 12px;
       border-radius: 8px;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 700;
       cursor: pointer;
       transition: background 0.15s;
@@ -1453,9 +1541,105 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
       opacity: 0.5;
       cursor: not-allowed;
     }
+    .reply-success-alert {
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #86efac;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .dock-replies-list {
+      background: #F3F6F5;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 8px 10px;
+      max-height: 160px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .dock-replies-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: #475569;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+    .dock-reply-card {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-left: 3px solid #0284c7;
+      border-radius: 6px;
+      padding: 6px 8px;
+      font-size: 12px;
+    }
+    .dock-reply-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 2px;
+    }
+    .dock-reply-mini-avatar {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+    }
+    .dock-reply-text {
+      margin: 0;
+      color: #17262E;
+      line-height: 1.4;
+    }
+    .paper-replies-timeline {
+      margin: 12px 0;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 8px;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .timeline-sub-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: #166534;
+      text-transform: uppercase;
+    }
+    .paper-reply-card {
+      background: #ffffff;
+      border: 1px solid #86efac;
+      border-radius: 6px;
+      padding: 8px 12px;
+    }
+    .paper-reply-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: #166534;
+      margin-bottom: 4px;
+    }
+    .paper-reply-avatar {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+    }
+    .paper-reply-body {
+      margin: 0;
+      font-size: 13px;
+      color: #17262E;
+      font-weight: 500;
+    }
+    .my-reply-card {
+      background: #f0fdf4 !important;
+      border: 1px solid #86efac !important;
+    }
     .keyboard-shortcuts-footer {
       font-size: 11px;
-      color: #64748b;
+      color: #55666D;
       text-align: center;
     }
     .keyboard-shortcuts-footer code {
@@ -1505,10 +1689,10 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
     }
     .source-tag {
       font-weight: 700;
-      color: #0f172a;
+      color: #17262E;
     }
     .date-tag {
-      color: #64748b;
+      color: #55666D;
     }
     .author-comment-line {
       font-size: 13px;
@@ -1540,15 +1724,15 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
     .badge-pending {
       font-size: 11px;
       font-weight: 700;
-      background: #fef3c7;
+      background: #F7EBC8;
       color: #b45309;
       padding: 2px 8px;
       border-radius: 12px;
     }
     .btn-focus-arrow {
-      background: #eff6ff;
-      border: 1px solid #bfdbfe;
-      color: #1e40af;
+      background: #EBF3F4;
+      border: 1px solid #BCD6DB;
+      color: #0E5A6B;
       padding: 5px 10px;
       border-radius: 6px;
       font-size: 11px;
@@ -1556,7 +1740,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
       cursor: pointer;
     }
     .btn-focus-arrow:hover {
-      background: #1e40af;
+      background: #0E5A6B;
       color: #ffffff;
     }
     .empty-inbox-card {
@@ -1565,7 +1749,7 @@ import { VoiceInputBtnComponent } from '../../shared/components/voice-input-btn.
       border-radius: 14px;
       padding: 40px 20px;
       text-align: center;
-      color: #64748b;
+      color: #55666D;
     }
     .empty-icon {
       font-size: 40px;
@@ -1702,10 +1886,10 @@ export class PersonalNotificationsComponent implements OnInit {
   }
 
   getResourceCategoryLabel(item: NotificationItem): string {
-    if (this.isArticleResource(item)) return '📄 Artículo Científico Completo';
-    if (this.isImageResource(item)) return '🔬 Micrografía SEM de Alta Resolución';
-    if (this.isForumResource(item)) return '💬 Hilo de Foro y Conversación Completa';
-    return '📌 Recurso Colegiado';
+    if (this.isArticleResource(item)) return 'Artículo Científico Completo';
+    if (this.isImageResource(item)) return 'Micrografía SEM de Alta Resolución';
+    if (this.isForumResource(item)) return 'Hilo de Foro y Conversación Completa';
+    return 'Recurso Colegiado';
   }
 
   getLocationShortTitle(item: NotificationItem): string {
@@ -1718,11 +1902,11 @@ export class PersonalNotificationsComponent implements OnInit {
 
   getLocationIcon(item: NotificationItem): string {
     const loc = (item.source_location || item.title || '').toLowerCase();
-    if (loc.includes('sem') || loc.includes('imagen') || loc.includes('micrograf')) return '🔬';
-    if (loc.includes('pdf') || loc.includes('paper') || loc.includes('artículo')) return '📄';
-    if (loc.includes('foro') || loc.includes('debate') || loc.includes('biorreactor')) return '💬';
-    if (loc.includes('acuerdo') || loc.includes('norma')) return '⚖️';
-    return '📌';
+    if (loc.includes('sem') || loc.includes('imagen') || loc.includes('micrograf')) return '';
+    if (loc.includes('pdf') || loc.includes('paper') || loc.includes('artículo')) return '';
+    if (loc.includes('foro') || loc.includes('debate') || loc.includes('biorreactor')) return '';
+    if (loc.includes('acuerdo') || loc.includes('norma')) return '';
+    return '';
   }
 
   formatMentions(text: string): string {
@@ -1742,6 +1926,35 @@ export class PersonalNotificationsComponent implements OnInit {
     this.notifService.toggleResolve(item.id).subscribe();
   }
 
+  replySentSuccess: Record<string, boolean> = {};
+
+  onReplyEnterKey(event: Event, item: NotificationItem): void {
+    const keyEvent = event as KeyboardEvent;
+    if (keyEvent.shiftKey) return; // Permite salto de línea con Shift+Enter
+    keyEvent.preventDefault();
+    this.submitReplyStay(item);
+  }
+
+  submitReplyStay(item: NotificationItem): void {
+    const text = this.replyTexts[item.id]?.trim();
+    if (!text) return;
+
+    this.isSubmitting.set(true);
+    this.notifService.replyToMention(item.id, text, false).subscribe({
+      next: () => {
+        this.isSubmitting.set(false);
+        this.replyTexts[item.id] = '';
+        this.replySentSuccess[item.id] = true;
+        setTimeout(() => {
+          this.replySentSuccess[item.id] = false;
+        }, 4000);
+      },
+      error: () => {
+        this.isSubmitting.set(false);
+      }
+    });
+  }
+
   submitReplyAndNext(item: NotificationItem): void {
     const text = this.replyTexts[item.id]?.trim();
     if (!text) return;
@@ -1751,6 +1964,10 @@ export class PersonalNotificationsComponent implements OnInit {
       next: () => {
         this.isSubmitting.set(false);
         this.replyTexts[item.id] = '';
+        this.replySentSuccess[item.id] = true;
+        setTimeout(() => {
+          this.replySentSuccess[item.id] = false;
+        }, 4000);
         if (this.currentIndex() < this.activeItems().length - 1) {
           this.nextLocation();
         }

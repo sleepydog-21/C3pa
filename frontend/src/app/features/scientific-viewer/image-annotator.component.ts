@@ -23,7 +23,7 @@ interface ScientificSampleImage {
       <!-- Selector de Muestras Científicas e Imagen Personalizada -->
       <div class="samples-selector-bar">
         <div class="selector-title">
-          <span class="selector-icon">🔬</span>
+          <span class="selector-icon"></span>
           <div>
             <strong>Muestra Científica:</strong>
             <span class="sample-desc">{{ currentSample().title }}</span>
@@ -45,7 +45,7 @@ interface ScientificSampleImage {
 
         <div class="custom-upload-action">
           <label class="btn-upload-label" title="Cargar micrografía o fotografía experimental propia">
-            📁 Cargar Imagen Propia
+            Cargar Imagen Propia
             <input type="file" accept="image/*" (change)="onCustomImageUpload($event)" style="display: none;" />
           </label>
         </div>
@@ -56,7 +56,7 @@ interface ScientificSampleImage {
         <!-- Lienzo de Imagen con Capa de Anotación y Puntero Interactivo -->
         <div class="image-viewer-column">
           <div class="toolbar-hint">
-            <span class="hint-badge">💡 Modo Selector Activo</span>
+            <span class="hint-badge">Modo Selector Activo</span>
             <span class="hint-text">Haz clic y arrastra con el cursor sobre cualquier región para seleccionarla y discutirla.</span>
           </div>
 
@@ -96,7 +96,7 @@ interface ScientificSampleImage {
                     <div class="box-badge">
                       <span class="badge-author">{{ ann.author.fullName.split(' ')[0] }}</span>
                       @if (ann.comments && ann.comments.length > 0) {
-                        <span class="badge-count">💬 {{ ann.comments.length }}</span>
+                        <span class="badge-count">{{ ann.comments.length }}</span>
                       }
                     </div>
                   </div>
@@ -128,7 +128,7 @@ interface ScientificSampleImage {
             <div class="annotation-discussion-card">
               <div class="discussion-header">
                 <div class="author-info-group">
-                  <div class="author-avatar-badge">🔬</div>
+                  <div class="author-avatar-badge"></div>
                   <div>
                     <strong>{{ ann.author.fullName }}</strong>
                     <small class="meta-date">{{ ann.createdAt | date:'d MMM yyyy, h:mm a' }}</small>
@@ -139,7 +139,7 @@ interface ScientificSampleImage {
                   (click)="deleteAnnotation(ann)"
                   title="Eliminar esta anotación"
                 >
-                  🗑️
+                  
                 </button>
               </div>
 
@@ -200,7 +200,7 @@ interface ScientificSampleImage {
             <!-- CASO 2: Se acaba de dibujar una nueva región y se pide la observación inicial -->
             <div class="new-region-card">
               <div class="new-region-header">
-                <h5>✨ Nueva Región Seleccionada</h5>
+                <h5>Nueva Región Seleccionada</h5>
                 <app-voice-input-btn
                   [tooltip]="'Dictar observación inicial por voz con Whisper'"
                   (textTranscribed)="onVoiceNewNote($event)"
@@ -232,7 +232,7 @@ interface ScientificSampleImage {
           } @else {
             <!-- CASO 3: Estado de Espera (Instrucciones Claras) -->
             <div class="empty-state-card">
-              <div class="empty-state-icon">🎯</div>
+              <div class="empty-state-icon"></div>
               <h4>Seleccionador de Imagen Listo</h4>
               <p>Arrastra con el puntero sobre cualquier detalle de la micrografía para crear un recuadro de interés.</p>
               <div class="existing-regions-summary">
@@ -240,7 +240,7 @@ interface ScientificSampleImage {
                 <div class="regions-pill-list">
                   @for (ann of currentImageAnnotations(); track ann.id) {
                     <button class="btn-region-pill" (click)="selectedAnnotation.set(ann)">
-                      📍 {{ ann.noteContent | slice:0:38 }}... ({{ ann.comments?.length || 0 }} comentarios)
+                      {{ ann.noteContent | slice:0:38 }}... ({{ ann.comments?.length || 0 }} comentarios)
                     </button>
                   } @empty {
                     <small class="no-regions">Aún no hay regiones marcadas en esta imagen.</small>
@@ -259,7 +259,7 @@ interface ScientificSampleImage {
       flex-direction: column;
       gap: 16px;
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      color: #0f172a;
+      color: #17262E;
     }
 
     /* Barra Superior de Muestras */
@@ -286,7 +286,7 @@ interface ScientificSampleImage {
     .sample-desc {
       display: block;
       font-size: 12px;
-      color: #64748b;
+      color: #55666D;
     }
     .sample-chips {
       display: flex;
@@ -309,13 +309,13 @@ interface ScientificSampleImage {
       border-color: #94a3b8;
     }
     .btn-sample-chip.active {
-      background: #0f172a;
-      border-color: #0f172a;
+      background: #17262E;
+      border-color: #17262E;
       color: #ffffff;
       font-weight: 600;
     }
     .btn-upload-label {
-      background: #f8fafc;
+      background: #F3F6F5;
       border: 1px dashed #0284c7;
       color: #0284c7;
       padding: 6px 14px;
@@ -356,8 +356,8 @@ interface ScientificSampleImage {
       color: #475569;
     }
     .hint-badge {
-      background: #dbeafe;
-      color: #1e40af;
+      background: #DCEAEC;
+      color: #0E5A6B;
       padding: 2px 8px;
       border-radius: 4px;
       font-weight: 600;
@@ -412,11 +412,11 @@ interface ScientificSampleImage {
     }
     .annotation-box:hover {
       background: rgba(251, 191, 36, 0.35);
-      border-color: #f59e0b;
+      border-color: #D9A21B;
       box-shadow: 0 0 8px rgba(245, 158, 11, 0.6);
     }
     .annotation-box.selected {
-      border: 2px solid #2563eb;
+      border: 2px solid #0E5A6B;
       background: rgba(37, 99, 235, 0.3);
       box-shadow: 0 0 12px rgba(37, 99, 235, 0.7);
       z-index: 30;
@@ -431,7 +431,7 @@ interface ScientificSampleImage {
       position: absolute;
       bottom: -1px;
       left: -1px;
-      background: #0f172a;
+      background: #17262E;
       color: #ffffff;
       font-size: 10px;
       padding: 1px 6px;
@@ -442,7 +442,7 @@ interface ScientificSampleImage {
       box-shadow: 0 1px 3px rgba(0,0,0,0.3);
     }
     .badge-count {
-      color: #f59e0b;
+      color: #D9A21B;
     }
     .box-dimensions-label {
       position: absolute;
@@ -503,7 +503,7 @@ interface ScientificSampleImage {
     .meta-date {
       display: block;
       font-size: 11px;
-      color: #64748b;
+      color: #55666D;
     }
     .btn-delete-ann {
       background: none;
@@ -519,15 +519,15 @@ interface ScientificSampleImage {
     }
 
     .observation-box {
-      background: #f8fafc;
-      border-left: 4px solid #2563eb;
+      background: #F3F6F5;
+      border-left: 4px solid #0E5A6B;
       padding: 10px 14px;
       border-radius: 0 8px 8px 0;
     }
     .observation-title {
       display: block;
       font-size: 11px;
-      color: #1e40af;
+      color: #0E5A6B;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.5px;
@@ -549,7 +549,7 @@ interface ScientificSampleImage {
     .comments-header h6 {
       margin: 0;
       font-size: 13px;
-      color: #0f172a;
+      color: #17262E;
       font-weight: 700;
     }
     .comments-list {
@@ -561,7 +561,7 @@ interface ScientificSampleImage {
       padding-right: 4px;
     }
     .comment-bubble {
-      background: #f8fafc;
+      background: #F3F6F5;
       border: 1px solid #e2e8f0;
       border-radius: 8px;
       padding: 8px 12px;
@@ -570,11 +570,11 @@ interface ScientificSampleImage {
       display: flex;
       justify-content: space-between;
       font-size: 11px;
-      color: #64748b;
+      color: #55666D;
       margin-bottom: 4px;
     }
     .comment-bubble-header strong {
-      color: #0f172a;
+      color: #17262E;
     }
     .comment-text {
       margin: 0;
@@ -585,11 +585,11 @@ interface ScientificSampleImage {
     .empty-comments-notice {
       padding: 16px;
       text-align: center;
-      background: #f8fafc;
+      background: #F3F6F5;
       border: 1px dashed #cbd5e1;
       border-radius: 8px;
       font-size: 12px;
-      color: #64748b;
+      color: #55666D;
     }
 
     .add-comment-row {
@@ -613,7 +613,7 @@ interface ScientificSampleImage {
       box-sizing: border-box;
     }
     .input-with-voice input:focus {
-      border-color: #2563eb;
+      border-color: #0E5A6B;
       box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
     }
     .input-with-voice app-voice-input-btn {
@@ -621,7 +621,7 @@ interface ScientificSampleImage {
       right: 6px;
     }
     .btn-send-comment {
-      background: #1e3a8a;
+      background: #0A4756;
       color: #ffffff;
       border: none;
       padding: 8px 14px;
@@ -633,7 +633,7 @@ interface ScientificSampleImage {
       transition: background 0.2s;
     }
     .btn-send-comment:hover:not(:disabled) {
-      background: #1d4ed8;
+      background: #0E5A6B;
     }
     .btn-send-comment:disabled {
       opacity: 0.5;
@@ -648,12 +648,12 @@ interface ScientificSampleImage {
     }
     .new-region-header h5 {
       margin: 0;
-      color: #0f172a;
+      color: #17262E;
       font-size: 15px;
     }
     .new-region-hint {
       font-size: 12px;
-      color: #64748b;
+      color: #55666D;
       margin: 0;
       line-height: 1.4;
     }
@@ -720,13 +720,13 @@ interface ScientificSampleImage {
     }
     .empty-state-card h4 {
       margin: 0;
-      color: #0f172a;
+      color: #17262E;
       font-size: 16px;
     }
     .empty-state-card p {
       margin: 0;
       font-size: 13px;
-      color: #64748b;
+      color: #55666D;
       line-height: 1.4;
       max-width: 280px;
     }
@@ -748,7 +748,7 @@ interface ScientificSampleImage {
       margin-top: 8px;
     }
     .btn-region-pill {
-      background: #f8fafc;
+      background: #F3F6F5;
       border: 1px solid #e2e8f0;
       color: #1e293b;
       padding: 7px 10px;
